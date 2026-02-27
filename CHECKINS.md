@@ -1,4 +1,4 @@
-# Project 1 Check-in 5
+# Project 2 Check-in 1
 
 ### Description of Discussion with TA
 **Summarization overview:**
