@@ -42,10 +42,10 @@ We've split up responsibility as follows:
 ### Roadmap & Timeline
 
 The following is a tentative timeline for the upcoming project tasks: 
-* Draft (at least describe) all module-interface datastructures by Wednesday, March 11
-* Conduct user study next week by Thursday, March 12, then reflect upon the feedback prior to our Friday check-in.
-* Finalize technical design and modules by Thursday, March 12 as well (can be completed earlier in the week).
-* Identify all tasks required for each module also by Thursday, March 12. Will be a part of finalizing the technical design and worked on simultaneously.
+* Draft (at least describe) all module-interface datastructures by Wednesday, March 11 (all group members).
+* Conduct user study next week by Thursday, March 12, then reflect upon the feedback prior to our Friday check-in (one group member - TBD).
+* Finalize technical design and modules by Thursday, March 12 as well (can be completed earlier in the week) (all group members).
+* Identify all tasks required for each module also by Thursday, March 12. Will be a part of finalizing the technical design and worked on simultaneously (all group members).
 
 ### TA Feedback
 **TODO**
