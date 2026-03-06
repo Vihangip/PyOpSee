@@ -17,8 +17,22 @@ So far, we have:
 * Conducted discussions about a possible modular design of our project.
 * Divided tasks tentatively amongst ourselves, with each person being assigned a module to develop. 
 
-### Follow-up Tasks
+### Planned Division of Responsibility
+We have tentatively split up the project into 4 modules:
+* Module 0: Convert Python code into AST format (using built-in Python AST functions)
+* Module 1: Walk AST(s) to create Project Tree skeleton
+* Module 2: Inject trace statements
+* Module 3: Fill the empty project tree with logs from modified source evaluation
+* Module 4: Visualize results
 
+We've split up responsibility as follows:
+* Daven: Modules 0 + 3
+* Ron: Module 1
+* Ofek: Module 2
+* Vihangi: Module 4
+* Erica: Either Module 2 or Module 4 depending on which we realize will be more intense
+
+### Follow-up Tasks
 * Finalize our technical design of the different modules and who will work on each.
 * Decide on integration points between modules (e.g. common data endpoints) and how modules interact.
 * Finalize our tech stack and ensure we are all set up to work with it.
