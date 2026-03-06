@@ -48,7 +48,21 @@ The following is a tentative timeline for the upcoming project tasks:
 * Identify all tasks required for each module also by Thursday, March 12. Will be a part of finalizing the technical design and worked on simultaneously (all group members).
 
 ### TA Feedback
-**TODO**
+
+We updated our Proposal PDF based on the following feedback from our TA meeting:
+
+- Describe more about the analysis and what people will use it for. Real world use cases, what people should expect to see in different scenarios.
+- What does “zooming-in” mean? Is it choosing a certain component or something else?
+- Mention explicitly what zooming-in means.
+- try/except can create some issues due to control-flow differences.
+- Also consider if we wanna support async code. It might make sense to not support it due to out of order logs.
+- Python has coroutines, which we may not want to support. Coroutines are functions we can pause their executions and then continue later.
+- Nested function definitions - we should mention if we would like to consider those as well.
+- This makes the TreeMap arbitrarily deep? Is this part of main or a separate function?
+- Python has Lambda expressions. If you created Lambda but never used it, have you actually covered that code?
+- Begin with the basic control flow, add complex features if we have time.
+- We can support a single file code, and don’t need to worry about dependencies or ASTs more complex than a single file.
+
 
 # Project 2 Check-in 1
 
