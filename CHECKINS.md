@@ -7,7 +7,7 @@ before finalizing it here.
 
 ### Description of program analysis ideas
 
-We have decided to develop a test coverage analysis tool. The following is a brief summary of the idea, taken from our [Project Proposal](./Project_2_Proposal.pdf): \n
+We have decided to develop a test coverage analysis tool. The following is a brief summary of the idea, taken from our [Project Proposal](./Project_2_Proposal.pdf):
 Test coverage analysis and visualization tool for Python tests. Visualize results in a “treemap” format, enabling filtering and aggregation of results on a per-test basis, and easy identification of modules/classes/methods that are lacking coverage.
 
 ### Progress Summary
