@@ -3,6 +3,38 @@ information/details besides what's required for the check-ins that's fine too. M
 to sign off on your check-in each week (before the deadline); typically you should discuss your material with them
 before finalizing it here.
 
+# Project 2 Check-in 2
+
+### Description of program analysis ideas
+
+We have decided to develop a test coverage analysis tool. The following is a brief summary of the idea, taken from our [Project Proposal](./Project_2_Proposal.pdf): \n
+Test coverage analysis and visualization tool for Python tests. Visualize results in a “treemap” format, enabling filtering and aggregation of results on a per-test basis, and easy identification of modules/classes/methods that are lacking coverage.
+
+### Progress Summary
+
+So far, we have:
+* Completed our project proposal in a PDF.
+* Conducted discussions about a possible modular design of our project.
+* Divided tasks tentatively amongst ourselves, with each person being assigned a module to develop. 
+
+### Follow-up Tasks
+
+* Finalize our technical design of the different modules and who will work on each.
+* Decide on integration points between modules (e.g. common data endpoints) and how modules interact.
+* Finalize our tech stack and ensure we are all set up to work with it.
+* Plan & conduct the first user study.
+* Integrate any TA/user study feedback into our design.
+
+### Roadmap & Timeline
+
+The following is a tentative timeline for the upcoming project tasks: 
+* Conduct user study next week by Thursday, March 12, then reflect upon the feedback prior to our Friday check-in.
+* Finalize technical design and modules by Thursday, March 12 as well (can be completed earlier in the week).
+* Identify all tasks required for each module also by Thursday, March 12. Will be a part of finalizing the technical design and worked on simultaneously.
+
+### TA Feedback
+**TODO**
+
 # Project 2 Check-in 1
 
 ### Description of Discussion with TA
