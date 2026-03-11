@@ -11,7 +11,7 @@ class Branch:
     log_node: AST
     # True iff this Branch represents an "implied" else case, as part of
     # an if/elif with no else condition.
-    # In that case, lineno refers to the if condition
+    # In that case, lineno refers to the body of the if condition
     is_implicit_else: bool
     # The line of code in the original program to which coverage info
     # should be attached in the report
