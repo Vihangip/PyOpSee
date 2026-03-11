@@ -1,5 +1,7 @@
+import ast
+import json
 from ast import AST
-from dataclasses import dataclass
+from dataclasses import dataclass, asdict
 
 
 @dataclass
@@ -10,12 +12,11 @@ class Block:
     log_node: AST
     # True iff this Block represents an "implied" else case, as part of
     # an if/elif with no else condition.
-    # In that case, lineno and end_lineno refer to the if/elif block.
+    # In that case, lineno refers to the if condition
     is_implicit_else: bool
-    # First line of block (1-indexed)
-    lineno: int
-    # Last line of block (??? indexed) TODO(ron) figure out indexing
-    end_lineno: int
+    # The line of code in the original program to which coverage info
+    # should be attached in the report
+    line_to_annotate: int
 
 
 @dataclass
@@ -35,5 +36,17 @@ class Module:
     name: str
     functions: list[Function]
     classes: list[Class]
+
+    # Convert this project tree into a JSON string
+    def to_json_str(self):
+        # Some types cannot be converted without modification
+        def convert(obj):
+            if isinstance(obj, set):
+                return list(obj)
+            elif isinstance(obj, ast.AST):
+                return None
+            raise TypeError
+
+        return json.dumps(asdict(self), default=convert)
 
 # TODO(ron) module must insert a `pass` into empty `orelse` nodes, to use as `log_insertion_node`
