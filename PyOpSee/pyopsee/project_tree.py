@@ -4,12 +4,12 @@ from dataclasses import dataclass, asdict
 
 
 @dataclass
-class Block:
-    # A set of the names of all tests that cover this line
+class Branch:
+    # A set of the names of all tests that cover this branch
     hit_test_names: set[str]
-    # AST node before which to insert instrumentation for this block
+    # AST node before which to insert instrumentation for this branch
     log_node: AST
-    # True iff this Block represents an "implied" else case, as part of
+    # True iff this Branch represents an "implied" else case, as part of
     # an if/elif with no else condition.
     # In that case, lineno refers to the if condition
     is_implicit_else: bool
@@ -21,7 +21,7 @@ class Block:
 @dataclass
 class Function:
     name: str
-    blocks: list[Block]
+    branches: list[Branch]
 
 
 @dataclass
