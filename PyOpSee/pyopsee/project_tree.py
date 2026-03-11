@@ -5,6 +5,8 @@ from dataclasses import dataclass, asdict
 
 @dataclass
 class Branch:
+    # a unique identifier for this Branch
+    branch_id: int
     # A set of the names of all tests that cover this branch
     hit_test_names: set[str]
     # AST node before which to insert instrumentation for this branch
