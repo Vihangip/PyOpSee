@@ -35,6 +35,7 @@ class Module:
     name: str
     functions: list[Function]
     classes: list[Class]
+    root_node: AST
 
     # Convert this project tree into a JSON string
     def to_json_str(self):
