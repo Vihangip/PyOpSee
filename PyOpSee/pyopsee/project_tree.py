@@ -1,4 +1,3 @@
-import ast
 import json
 from ast import AST
 from dataclasses import dataclass, asdict
@@ -43,7 +42,7 @@ class Module:
         def convert(obj):
             if isinstance(obj, set):
                 return list(obj)
-            elif isinstance(obj, ast.AST):
+            elif isinstance(obj, AST):
                 return None
             raise TypeError
 
