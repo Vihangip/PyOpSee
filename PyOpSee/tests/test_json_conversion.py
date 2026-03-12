@@ -8,7 +8,7 @@ def make_branch(**kwargs):
     defaults = dict(
         branch_id=1,
         hit_test_names={"test_a", "test_b"},
-        log_node=ast.Pass(),
+        branch_body=[],
         is_implicit_else=False,
         line_to_annotate=1,
     )
