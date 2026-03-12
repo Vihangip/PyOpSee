@@ -9,8 +9,8 @@ class Branch:
     branch_id: int
     # A set of the names of all tests that cover this branch
     hit_test_names: set[str]
-    # AST node before which to insert instrumentation for this branch
-    log_node: AST
+    # `body`/`orelse` branch to which logging should be prepended
+    branch_body: list[AST]
     # True iff this Branch represents an "implied" else case, as part of
     # an if/elif with no else condition.
     # In that case, lineno refers to the body of the if condition
@@ -50,5 +50,3 @@ class Module:
             raise TypeError
 
         return json.dumps(asdict(self), default=convert)
-
-# TODO(ron) module must insert a `pass` into empty `orelse` nodes, to use as `log_insertion_node`
