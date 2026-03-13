@@ -48,7 +48,11 @@ These should be figured out by Monday, March 16th so we can properly parallelize
 Our goal for Monday, March 23rd is a working prototype which we can make edits to, finalize, and polish with user study 2 feedback.
 
 ### TA Feedback:
-TODO
+- Visualization looks pretty good based on the mockup.
+- E.g. Choose 3 tests and aggregate results - very nice.
+- Everything looks good overall.
+- Okay to support one file, can acknowledge the feedback from the user study about the desire to have the ability to support multiple files, but don’t have to implement everything brought up in the user study in the end.
+
 
 # Project 2 Check-in 2
 
