@@ -3,6 +3,57 @@ information/details besides what's required for the check-ins that's fine too. M
 to sign off on your check-in each week (before the deadline); typically you should discuss your material with them
 before finalizing it here.
 
+# Project 2 Check-in 3
+
+### Mockup of How the Project is Planned to Operate
+The user will run `python3 -m pyopsee [source_file] [test_file]` to run the coverage tool on specific files in their project. This will run the tests with branch coverage, producing a treemap, looking similar to this:
+![mockup1](https://github.students.cs.ubc.ca/user-attachments/assets/e7a4f942-ca55-43f4-9525-325a1daf004e)
+![mockup2](https://github.students.cs.ubc.ca/user-attachments/assets/4e198e1c-63aa-497e-9451-dc1c47078dc4)
+
+The user can click on a class to get more details on the coverage of that class. The colours represent how covered the class is, from red (little coverage) to green (more coverage).
+
+### First User Study
+We asked our user the following things:
+- Given the sample visualization (module level zoom), rank the code units in order of increasing coverage
+- What do you expect to happen when you interact with the “showing coverage for” dropdown?
+
+The first question ensured that our visualization was meaningful and coverage differences were discernable. The second question validated the semantics of filtering.
+
+We got some good feedback from the user:
+- Overall the idea makes sense, and can see how it would be useful, particularly for large projects
+- The colours are a bit hard to discern given our task of ranking the classes
+- The filtering idea is a bit rough around the edges
+  - UI-wise, it's unclear what the dropdown does
+  - Usefullness-wise, the user stated he doesn't particularly care where the coverage came from, just that the class is covered or not
+- Some UI quality of life changes were requested
+- The CLI tool felt unfinished
+  - Only being able to use one test file and one source file was restrictive
+  - It would be better if we could just run it on the project root and have it analyze all test files and all source files
+
+We agreed with the feedback. It made us think more about the CLI and brought our attention to the incomplete filtering semantics.
+
+### Original Design Changes
+- Originally we wanted "blocks" of coverage, where a block was separated by branch points, but realized it doesn't really make sense for branch coverage
+   - All we really care about is whether or not a branch was taken in the test. Anything that doesn't have a branch will implicitly be tested by default
+
+### Timeline Progress
+We're about on schedule. We finished our user study this week and we've roughly figured out transition point data structures. We still need to more explicitly figure out the design. It's still a bit rough around the edges.
+
+Right now, the things we need to finalize and agree on are:
+- CLI use cases
+- How to use the project with user code (copy the code into our repo? make a Python tool? use Git submodules?)
+
+These should be figured out by Monday, March 16th so we can properly parallelize and make progress.
+
+Our goal for Monday, March 23rd is a working prototype which we can make edits to, finalize, and polish with user study 2 feedback.
+
+### TA Feedback:
+- Visualization looks pretty good based on the mockup.
+- E.g. Choose 3 tests and aggregate results - very nice.
+- Everything looks good overall.
+- Okay to support one file, can acknowledge the feedback from the user study about the desire to have the ability to support multiple files, but don’t have to implement everything brought up in the user study in the end.
+
+
 # Project 2 Check-in 2
 
 ### Description of program analysis ideas
