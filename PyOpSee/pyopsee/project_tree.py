@@ -1,5 +1,5 @@
 import json
-from ast import AST, NodeVisitor, Pass
+from ast import AST, NodeVisitor, Pass, If
 from dataclasses import dataclass, asdict
 from typing import TypedDict, Optional
 
@@ -14,7 +14,7 @@ class Branch:
     branch_body: list[AST]
     # True iff this Branch represents an 'implied' else case, as part of
     # an if/elif with no else condition.
-    # In that case, lineno refers to the body of the if condition
+    # In that case, lineno refers to the final if/elif condition
     is_implicit_else: bool
     # The line of code in the original program to which coverage info
     # should be attached in the report
@@ -58,12 +58,13 @@ class ProjectTreeVisitor(NodeVisitor):
     Frame = TypedDict('Frame',
                       {'class': Optional[Class], 'function': Optional[Function]})
 
-    def __init__(self, module_name):
+    def __init__(self, module_name: str, source_code: str):
         # init empty Module, to be filled in during traversal
         self.module: Module = Module(name=module_name,
                                      functions=[],
                                      classes=[],
                                      root_node=Pass())
+        self.source_lines = source_code.splitlines()
         # pseudo argument stack for the Visitor
         # INVARIANT: len(stack) is the same when entering/exiting a visitor fn
         self.stack: list[ProjectTreeVisitor.Frame] = []
@@ -73,6 +74,15 @@ class ProjectTreeVisitor(NodeVisitor):
     def get_branch_id(self) -> int:
         self.branch_id += 1
         return self.branch_id
+
+    # given an if AST node, scan through the code to find the line
+    # number of the "else" label (the ast module doesn't expose this)
+    def get_else_line_no(self, if_node: If) -> int:
+        # start searching backwards from the `orelse` body
+        line_no = if_node.orelse[0].lineno - 2
+        while not self.source_lines[line_no].lstrip().startswith('else'):
+            line_no -= 1
+        return line_no + 1
 
     def visit_Module(self, node):
         self.module.root_node = node
@@ -122,22 +132,42 @@ class ProjectTreeVisitor(NodeVisitor):
 
     def visit_If(self, node):
         if self.stack[-1]['function'] is not None:
-            # Create branch for "if" case
-            first_body_line = node.body[0].lineno
-            self.stack[-1]['function'].branches.append(
+            branches = self.stack[-1]['function'].branches
+
+            # "if" branch
+            branches.append(
                 Branch(branch_id=self.get_branch_id(),
                        hit_test_names=set(),
                        is_implicit_else=False,
                        branch_body=node.body,
-                       line_to_annotate=first_body_line))
-            # Create branch for "else" case
-            is_implicit = len(node.orelse) == 0
-            self.stack[-1]['function'].branches.append(
-                Branch(branch_id=self.get_branch_id(),
-                       hit_test_names=set(),
-                       is_implicit_else=is_implicit,
-                       branch_body=node.orelse,
-                       line_to_annotate=first_body_line if is_implicit else node.orelse[0].lineno))
+                       line_to_annotate=node.lineno)
+            )
+
+            is_elif = (
+                    len(node.orelse) == 1 and
+                    isinstance(node.orelse[0], If)
+            )
+
+            # implicit else
+            if len(node.orelse) == 0:
+                branches.append(
+                    Branch(branch_id=self.get_branch_id(),
+                           hit_test_names=set(),
+                           is_implicit_else=True,
+                           branch_body=node.orelse,
+                           line_to_annotate=node.lineno)
+                )
+            # explicit else, but not an elif
+            # (since elif is parsed as else + if, creating a Branch here is redundant)
+            elif not is_elif:
+                branches.append(
+                    Branch(branch_id=self.get_branch_id(),
+                           hit_test_names=set(),
+                           is_implicit_else=False,
+                           branch_body=node.orelse,
+                           line_to_annotate=self.get_else_line_no(node))
+                )
+
         for stmt in node.body:
             self.visit(stmt)
         for stmt in node.orelse:
