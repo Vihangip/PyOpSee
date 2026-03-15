@@ -24,10 +24,10 @@ with open(f"${log_file_path}", 'a') as f:
     f.write(running_test.split('::')[0] + ',' + running_test.split('::')[-1].split(' (')[0] + ',' + f'${branch_id}' + '\\n')
     """
     tree = ast.parse(code_str)
-    for node in ast.walk(tree):
-        for child in ast.iter_child_nodes(node):
-            child.parent = node
-            print(ast.dump(child.parent, indent=2))
+    # for node in ast.walk(tree):
+    #     for child in ast.iter_child_nodes(node):
+    #         child.parent = node
+    #         print(ast.dump(child.parent, indent=2))
     print(ast.dump(tree, indent=2))
 
 
