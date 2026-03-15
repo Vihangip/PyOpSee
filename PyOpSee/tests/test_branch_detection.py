@@ -17,10 +17,7 @@ def test_three_case_if():
         # this is a comment
         pass
     """
-    tree = ast.parse(if_elif_else)
-    visitor = ProjectTreeVisitor('if_elif_else', if_elif_else)
-    visitor.visit(tree)
-    res = visitor.module
+    res = source_to_project_tree('if_elif_else', if_elif_else)
 
     assert res.name == 'if_elif_else'
     assert len(res.functions) == 1
@@ -49,10 +46,7 @@ def test_if_elif():
         # comment
         pass
     """
-    tree = ast.parse(if_elif)
-    visitor = ProjectTreeVisitor('if_elif', if_elif)
-    visitor.visit(tree)
-    res = visitor.module
+    res = source_to_project_tree('if_elif', if_elif)
 
     assert res.name == 'if_elif'
     assert len(res.functions) == 1
@@ -85,10 +79,7 @@ def test_fns_in_class():
         else:
             print("uh oh!")
     """
-    tree = ast.parse(in_class)
-    visitor = ProjectTreeVisitor('fns_in_class', in_class)
-    visitor.visit(tree)
-    res = visitor.module
+    res = source_to_project_tree('fns_in_class', in_class)
 
     assert res.name == 'fns_in_class'
     assert len(res.functions) == 0

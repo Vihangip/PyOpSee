@@ -1,3 +1,4 @@
+import ast
 import json
 from ast import AST, NodeVisitor, Pass, If
 from dataclasses import dataclass, asdict
@@ -51,6 +52,13 @@ class Module:
             raise TypeError
 
         return json.dumps(asdict(self), default=convert)
+
+
+def source_to_project_tree(module_name: str, source_code: str) -> Module:
+    visitor = ProjectTreeVisitor(module_name, source_code)
+    tree = ast.parse(source_code)
+    visitor.visit(tree)
+    return visitor.module
 
 
 class ProjectTreeVisitor(NodeVisitor):
