@@ -58,6 +58,7 @@ def source_to_project_tree(module_name: str, source_code: str) -> Module:
     visitor = ProjectTreeVisitor(module_name, source_code)
     tree = ast.parse(source_code)
     visitor.visit(tree)
+    prune_project_tree(visitor.module)
     return visitor.module
 
 
@@ -180,3 +181,13 @@ class ProjectTreeVisitor(NodeVisitor):
             self.visit(stmt)
         for stmt in node.orelse:
             self.visit(stmt)
+
+
+def prune_project_tree(module: Module):
+    for c in module.classes:
+        # prune methods with no branches
+        c.methods = [m for m in c.methods if len(m.branches) > 0]
+    # prune classes with no methods (and thus no branches)
+    module.classes = [c for c in module.classes if len(c.methods) > 0]
+    # prune functions with no branches
+    module.functions = [f for f in module.functions if len(f.branches) > 0]
