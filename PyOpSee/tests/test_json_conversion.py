@@ -18,7 +18,7 @@ def make_branch(**kwargs):
 
 def test_basic_module_serialization():
     branch = make_branch()
-    fn = Function(name='f', branches=[branch])
+    fn = Function(name='f', branches=[branch], lineno=0, end_lineno=16)
     mod = Module(name='m', functions=[fn], classes=[], root_node=ast.Pass())
 
     json_str = mod.to_json_str()
@@ -27,13 +27,15 @@ def test_basic_module_serialization():
     assert data['name'] == 'm'
     assert len(data['functions']) == 1
     assert data['functions'][0]['name'] == 'f'
+    assert data['functions'][0]['lineno'] == 0
+    assert data['functions'][0]['end_lineno'] == 16
     assert data['classes'] == []
     assert data['root_node'] is None
 
 
 def test_set_converted_to_list():
     branch = make_branch(hit_test_names={'a', 'b'})
-    fn = Function(name='f', branches=[branch])
+    fn = Function(name='f', branches=[branch], lineno=1, end_lineno=10)
     mod = Module(name='m', functions=[fn], classes=[], root_node=ast.Pass())
 
     data = json.loads(mod.to_json_str())
@@ -45,7 +47,7 @@ def test_set_converted_to_list():
 
 def test_nested_class_and_method_serialization():
     branch = make_branch()
-    method = Function(name='method1', branches=[branch])
+    method = Function(name='method1', branches=[branch], lineno=0, end_lineno=10)
     cls = Class(name='C', methods=[method])
 
     mod = Module(name='m', functions=[], classes=[cls], root_node=ast.Pass())

@@ -25,6 +25,8 @@ class Branch:
 @dataclass
 class Function:
     name: str
+    lineno: int
+    end_lineno: int
     branches: list[Branch]
 
 
@@ -105,7 +107,10 @@ class ProjectTreeVisitor(NodeVisitor):
         self.stack.pop()
 
     def visit_FunctionDef(self, node):
-        new_function = Function(name=node.name, branches=[])
+        new_function = Function(name=node.name,
+                                branches=[],
+                                lineno=node.lineno,
+                                end_lineno=node.end_lineno)
 
         self.stack.append({
             # no new class context

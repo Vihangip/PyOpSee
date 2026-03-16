@@ -27,6 +27,8 @@ def test_three_case_if():
     fn = res.functions[0]
     assert fn.name == 'foo'
     assert len(fn.branches) == 3
+    assert fn.lineno == 1
+    assert fn.end_lineno == 13
 
     [b1, b2, b3] = fn.branches
     assert b1.branch_id != b2.branch_id and b2.branch_id != b3.branch_id
@@ -56,6 +58,8 @@ def test_if_elif():
     fn = res.functions[0]
     assert fn.name == 'zib'
     assert len(fn.branches) == 3
+    assert fn.lineno == 1
+    assert fn.end_lineno == 8
 
     [b1, b2, b3] = fn.branches
     assert b1.branch_id != b2.branch_id and b2.branch_id != b3.branch_id
