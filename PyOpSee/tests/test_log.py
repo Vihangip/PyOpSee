@@ -170,7 +170,6 @@ def bar():
     project_tree = source_to_project_tree("test", original_code)
     add_logs(project_tree, TEST_LOG_PATH)
     # assert (ast.unparse(project_tree.root_node) == ast.unparse(expected)) # commented out because it won't always be reliable
-    print(ast.dump(expected, indent=2, annotate_fields=True, include_attributes=False))
     assert (ast.dump(project_tree.root_node, indent=2, annotate_fields=True, include_attributes=False) 
             == ast.dump(expected, indent=2, annotate_fields=True, include_attributes=False))
 

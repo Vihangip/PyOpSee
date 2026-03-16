@@ -19,6 +19,8 @@ def add_logs(project_tree_root: Module, log_file_path: str):
     for fn in project_tree_root.functions:
         for br in fn.branches:
             add_log(br, log_file_path)
+    
+    ast.fix_missing_locations(project_tree_root.root_node)
 
 # add an individual log statement to an AST node in this branch
 def add_log(branch: Branch, log_file_path: str):
@@ -32,4 +34,5 @@ with open('{log_file_path}', 'a') as fi:
     # loop in reverse order over the nodes to add, adding each one to the head of the branch_body list
     for i in range(len(nodes) - 1, -1, -1):
         branch.branch_body.insert(0, nodes[i])
+    
     
