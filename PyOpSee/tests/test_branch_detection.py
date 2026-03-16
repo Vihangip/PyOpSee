@@ -82,6 +82,8 @@ def test_fns_in_class():
             print("done")
         else:
             print("uh oh!")
+    def simple():
+        pass
     """
     res = source_to_project_tree('fns_in_class', in_class)
 
@@ -141,3 +143,20 @@ def test_loops():
     assert b4.line_to_annotate == 6
     assert b5.line_to_annotate == 8
     assert b6.line_to_annotate == 10
+
+
+def test_prune_empty():
+    empty = """class Spigot():
+    volume: int = 3.1415
+    def flush():
+        explode(self)
+    def clean():
+        print("cleaning")
+        print("done")
+def no_branches():
+    print("this has no branches")
+    """
+    res = source_to_project_tree('empty', empty)
+
+    assert len(res.functions) == 0
+    assert len(res.classes) == 0
