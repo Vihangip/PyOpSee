@@ -1,4 +1,4 @@
-from project_tree import *
+from pyopsee.project_tree import *
 import ast
 
 # creates a new blank log file
@@ -22,14 +22,14 @@ def add_logs(project_tree_root: Module, log_file_path: str):
 
 # add an individual log statement to an AST node in this branch
 def add_log(branch: Branch, log_file_path: str):
-    code_str = """
+    code_str = f"""
 import os
 running_test = os.environ.get('PYTEST_CURRENT_TEST')
-with open(f"{log_file_path}", 'a') as f:
-    f.write(running_test.split('::')[0] + ',' + running_test.split('::')[-1].split(' (')[0] + ',' + f'{branch.branch_id}' + '\\n')
+with open('{log_file_path}', 'a') as fi:
+    fi.write(running_test.split('::')[0] + ',' + running_test.split('::')[-1].split(' (')[0] + ',' + '{branch.branch_id}' + '\\n')
     """
     nodes = ast.parse(code_str).body
     # loop in reverse order over the nodes to add, adding each one to the head of the branch_body list
-    for i in range(len(nodes) - 1, 0, -1):
+    for i in range(len(nodes) - 1, -1, -1):
         branch.branch_body.insert(0, nodes[i])
     
