@@ -104,3 +104,36 @@ def test_fns_in_class():
     assert not (b1.is_implicit_else or b2.is_implicit_else)
     assert b1.line_to_annotate == 8
     assert b2.line_to_annotate == 10
+
+
+def test_loops():
+    loops = """def test(a: str, b: str, im):
+    for x in im:
+        for y in x:
+            for z in y:
+                do_something(x, y, z)
+    while condition():
+        do_something_else()
+        if a == b:
+            print("equal")
+        else:
+            print("unequal") 
+    """
+    res = source_to_project_tree('loops', loops)
+
+    assert res.name == 'loops'
+    assert len(res.functions) == 1
+    assert len(res.classes) == 0
+    assert isinstance(res.root_node, ast.Module)
+
+    fn = res.functions[0]
+    assert fn.name == 'test'
+    assert len(fn.branches) == 6
+
+    [b1, b2, b3, b4, b5, b6] = fn.branches
+    assert b1.line_to_annotate == 2
+    assert b2.line_to_annotate == 3
+    assert b3.line_to_annotate == 4
+    assert b4.line_to_annotate == 6
+    assert b5.line_to_annotate == 8
+    assert b6.line_to_annotate == 10
