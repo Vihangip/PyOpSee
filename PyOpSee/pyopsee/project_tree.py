@@ -25,6 +25,8 @@ class Branch:
 @dataclass
 class Function:
     name: str
+    lineno: int
+    end_lineno: int
     branches: list[Branch]
 
 
@@ -106,7 +108,10 @@ class ProjectTreeVisitor(NodeVisitor):
         self.stack.pop()
 
     def visit_FunctionDef(self, node):
-        new_function = Function(name=node.name, branches=[])
+        new_function = Function(name=node.name,
+                                branches=[],
+                                lineno=node.lineno,
+                                end_lineno=node.end_lineno)
 
         self.stack.append({
             # no new class context
@@ -180,6 +185,27 @@ class ProjectTreeVisitor(NodeVisitor):
         for stmt in node.body:
             self.visit(stmt)
         for stmt in node.orelse:
+            self.visit(stmt)
+
+    def visit_For(self, node):
+        self.visit_loop(node)
+
+    def visit_While(self, node):
+        self.visit_loop(node)
+
+    def visit_loop(self, node):
+        if self.stack[-1]['function'] is not None:
+            self.stack[-1]['function'].branches.append(
+                Branch(branch_id=self.get_branch_id(),
+                       hit_test_names=set(),
+                       is_implicit_else=False,
+                       branch_body=node.body,
+                       line_to_annotate=node.lineno)
+            )
+        for stmt in node.body:
+            self.visit(stmt)
+        for stmt in node.orelse:
+            # even though we don't instrument `orelse` on loops, still have to recurse
             self.visit(stmt)
 
 
