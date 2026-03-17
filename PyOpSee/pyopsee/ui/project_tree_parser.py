@@ -3,14 +3,15 @@ import json
 TOP_LEVEL_CLASS_NAME = "Top-Level-Functions"
 
 # TODO try without IDs first, then refactor to add them in?
+# TODO removed branch totals and put with classes and functions - need to make sure it makes sense
 
 class ProjectTreeParser:
-    tests : dict
+    tests : list
     test_coverage : dict
     classes : dict
     functions : dict
-    branch_totals : dict # TODO deal with this
     
+    # ASSUMPTION: project_tree is json str version of the tree
     def __init__(self, project_tree:str, test_names:list):
         self.classes = dict()
         self.functions = dict()
@@ -18,9 +19,8 @@ class ProjectTreeParser:
         self._generate_test_coverage_data(json.loads(project_tree))
     
     def _generate_test_data(self, test_names):
-        # entry: {id:"t01", name:"test_name"},
-        # TODO waiting for list of tests from Daven
-        self.tests = dict()
+        # TODO figure out if we want to parse these further
+        self.tests = test_names
         return
     
     def _parse_function_coverage(self, class_name, function):
@@ -28,8 +28,9 @@ class ProjectTreeParser:
         function_start = function["lineno"]
         function_end = function["end_lineno"]
         function_lines = function_end-function_start # TODO confirm end - start will give right num lines
-        self.functions[(class_name, function_name)] = function_lines
-        self.classes[class_name] += function_lines
+        self.functions[(class_name, function_name)] = {"size": function_lines, "num_branches": len(function["branches"])}
+        self.classes[class_name]["size"] += function_lines
+        self.classes[class_name]["num_branches"] += len(function["branches"])
 
         for branch in function["branches"]:
             hit_test_names = branch["hit_test_names"]
@@ -46,31 +47,25 @@ class ProjectTreeParser:
                 self.test_coverage[test][class_name]["all_branch_hit_lines"].append(line_to_annotate)
     
     def _generate_test_coverage_data(self, project_tree): # expecting project_tree as JSON string
-        # need to handle top level functions
-        # need to handle classes and methods in classes
         if project_tree["functions"]: # there are top level functions
-            self.classes[TOP_LEVEL_CLASS_NAME] = 0 # this is counter for num lines in class?
+            self.classes[TOP_LEVEL_CLASS_NAME] = {"size": 0, "num_branches": 0}
             for function in project_tree["functions"]:
                 self._parse_function_coverage(TOP_LEVEL_CLASS_NAME, function)
         
         for entry in project_tree["classes"]:
             class_name = entry["name"]
-            self.classes[class_name] = 0
+            self.classes[class_name] = {"size": 0, "num_branches": 0}
             for function in entry["methods"]:
                 self._parse_function_coverage(class_name, function)
                     
-    # TODO tests meta (test ID to test name)
     def get_tests(self):
         return self.tests
 
-    # TODO test coverage 
     def get_coverage_by_test(self):
         return self.test_coverage
 
-    # TODO branch totals (class/ method ID to total non-trivial method lines)
-    def get_total_contained_branches(self):
-        return self.branch_totals
+    def get_classes(self):
+        return self.classes
 
-    # TODO class and method names (with generated IDs? -> can confirm we need these)
-    def get_classes_and_methods(self):
-        return self.classes, self.functions
+    def get_functions(self):
+        return self.functions
