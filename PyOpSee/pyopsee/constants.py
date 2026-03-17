@@ -9,5 +9,9 @@ def _find_repo_root(start_path):
     raise FileNotFoundError("Could not find repo root")
 
 REPO_ROOT = _find_repo_root(__file__)
-LOG_FILE_PATH = os.path.join(REPO_ROOT, "test_analysis.csv")
+
 TMP_DIR = os.path.join(REPO_ROOT, ".tmp")
+LOG_FILE_PATH = os.path.join(TMP_DIR, "test_analysis.csv")
+
+TEST_FILE_NAME = "test.py"
+SOURCE_FILE_NAME = "source.py"
