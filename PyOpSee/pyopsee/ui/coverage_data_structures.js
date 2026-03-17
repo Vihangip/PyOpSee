@@ -11,31 +11,35 @@ const TEST_COVERAGE = {
     "c01": {
       "m03": {
         branch_hit_lines: {
-          5: { is_implicit_else: false }, // key is line number
-        }
+          5: { is_implicit_else: false,  }, // key is line number
+        },
+        lines: 7
       },
       all_branch_hit_lines: [5] // aggregate to the class level
     },
     "c00": {
       "m04": { // example top level function under dummy "top level func" class (c00 in this case)
         branch_hit_lines: {
-          12: { is_implicit_else: false }
-        }
+          12: { is_implicit_else: false  }
+        },
+        lines: 9
       },
       "m05": { // example top level function
         branch_hit_lines: {
-          21: { is_implicit_else: true },
+          21: { is_implicit_else: true  },
           22: { is_implicit_else: false },
           24: { is_implicit_else: false }
         },
+        lines: 29
       },
       all_branch_hit_lines: [12, 21, 22, 24] // aggregate to the class level
     },
     "c02": {
       "m03": {
         line_no: {
-          88: { is_implicit_else: false }
-        }
+          88: { is_implicit_else: false}
+        },
+        lines: 3
       },
       all_branch_hit_lines: [88]
     }
