@@ -4,8 +4,6 @@ from pyopsee.log import *
 
 TEST_LOG_PATH = "./tests/test_log.csv"
 
-# TODO: Add tests that the log statements are properly created and added to the AST, both to the individual branch's list and the entire AST (root in Module)
-
 def test_top_level_function():
     original_code = """
 def foo(x):
@@ -20,21 +18,21 @@ def foo(x):
 def foo(x):
     if x == 0:
         import os
-        running_test = os.environ.get('PYTEST_CURRENT_TEST')
+        running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
         with open('{TEST_LOG_PATH}', 'a') as fi:
-            fi.write(running_test.split('::')[0] + ',' + running_test.split('::')[-1].split(' (')[0] + ',' + '{0}' + '\\n')
+            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{0}' + '\\n')
         return 0
     elif x == 1:
         import os
-        running_test = os.environ.get('PYTEST_CURRENT_TEST')
+        running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
         with open('{TEST_LOG_PATH}', 'a') as fi:
-            fi.write(running_test.split('::')[0] + ',' + running_test.split('::')[-1].split(' (')[0] + ',' + '{1}' + '\\n')
+            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{1}' + '\\n')
         return 1
     else:
         import os
-        running_test = os.environ.get('PYTEST_CURRENT_TEST')
+        running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
         with open('{TEST_LOG_PATH}', 'a') as fi:
-            fi.write(running_test.split('::')[0] + ',' + running_test.split('::')[-1].split(' (')[0] + ',' + '{2}' + '\\n')
+            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{2}' + '\\n')
         return 2
 """
     expected = ast.parse(injected_code)
@@ -60,21 +58,21 @@ class MyClass():
     def foo(x):
         if x == 0:
             import os
-            running_test = os.environ.get('PYTEST_CURRENT_TEST')
+            running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
             with open('{TEST_LOG_PATH}', 'a') as fi:
-                fi.write(running_test.split('::')[0] + ',' + running_test.split('::')[-1].split(' (')[0] + ',' + '{0}' + '\\n')
+                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{0}' + '\\n')
             return 0
         elif x == 1:
             import os
-            running_test = os.environ.get('PYTEST_CURRENT_TEST')
+            running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
             with open('{TEST_LOG_PATH}', 'a') as fi:
-                fi.write(running_test.split('::')[0] + ',' + running_test.split('::')[-1].split(' (')[0] + ',' + '{1}' + '\\n')
+                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{1}' + '\\n')
             return 1
         else:
             import os
-            running_test = os.environ.get('PYTEST_CURRENT_TEST')
+            running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
             with open('{TEST_LOG_PATH}', 'a') as fi:
-                fi.write(running_test.split('::')[0] + ',' + running_test.split('::')[-1].split(' (')[0] + ',' + '{2}' + '\\n')
+                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{2}' + '\\n')
             return 2
 """
     expected = ast.parse(injected_code)
@@ -113,57 +111,57 @@ class MyClass():
     def foo(x):
         if x == 0:
             import os
-            running_test = os.environ.get('PYTEST_CURRENT_TEST')
+            running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
             with open('{TEST_LOG_PATH}', 'a') as fi:
-                fi.write(running_test.split('::')[0] + ',' + running_test.split('::')[-1].split(' (')[0] + ',' + '{0}' + '\\n')
+                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{0}' + '\\n')
             return 0
         elif x == 1:
             import os
-            running_test = os.environ.get('PYTEST_CURRENT_TEST')
+            running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
             with open('{TEST_LOG_PATH}', 'a') as fi:
-                fi.write(running_test.split('::')[0] + ',' + running_test.split('::')[-1].split(' (')[0] + ',' + '{1}' + '\\n')
+                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{1}' + '\\n')
             return 1
         else:
             import os
-            running_test = os.environ.get('PYTEST_CURRENT_TEST')
+            running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
             with open('{TEST_LOG_PATH}', 'a') as fi:
-                fi.write(running_test.split('::')[0] + ',' + running_test.split('::')[-1].split(' (')[0] + ',' + '{2}' + '\\n')
+                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{2}' + '\\n')
             return 2
 
 def bar():
     y = 12
     if y > 4 and y != 10:
         import os
-        running_test = os.environ.get('PYTEST_CURRENT_TEST')
+        running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
         with open('{TEST_LOG_PATH}', 'a') as fi:
-            fi.write(running_test.split('::')[0] + ',' + running_test.split('::')[-1].split(' (')[0] + ',' + '{3}' + '\\n')
+            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{3}' + '\\n')
         print('gotcha!')
         return y + 2
     else:
         import os
-        running_test = os.environ.get('PYTEST_CURRENT_TEST')
+        running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
         with open('{TEST_LOG_PATH}', 'a') as fi:
-            fi.write(running_test.split('::')[0] + ',' + running_test.split('::')[-1].split(' (')[0] + ',' + '{4}' + '\\n')
+            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{4}' + '\\n')
         
     if y == 12:
         import os
-        running_test = os.environ.get('PYTEST_CURRENT_TEST')
+        running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
         with open('{TEST_LOG_PATH}', 'a') as fi:
-            fi.write(running_test.split('::')[0] + ',' + running_test.split('::')[-1].split(' (')[0] + ',' + '{5}' + '\\n')
+            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{5}' + '\\n')
         print('surprise!')
         y = y - 2
     elif y == 23:
         import os
-        running_test = os.environ.get('PYTEST_CURRENT_TEST')
+        running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
         with open('{TEST_LOG_PATH}', 'a') as fi:
-            fi.write(running_test.split('::')[0] + ',' + running_test.split('::')[-1].split(' (')[0] + ',' + '{6}' + '\\n')
+            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{6}' + '\\n')
         print('a different branch')
         return y + 5
     else:
         import os
-        running_test = os.environ.get('PYTEST_CURRENT_TEST')
+        running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
         with open('{TEST_LOG_PATH}', 'a') as fi:
-            fi.write(running_test.split('::')[0] + ',' + running_test.split('::')[-1].split(' (')[0] + ',' + '{7}' + '\\n')
+            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{7}' + '\\n')
    
 """
     expected = ast.parse(injected_code)
@@ -193,44 +191,45 @@ def foo(x):
 def foo(x):
     if x == 0:
         import os
-        running_test = os.environ.get('PYTEST_CURRENT_TEST')
+        running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
         with open('{TEST_LOG_PATH}', 'a') as fi:
-            fi.write(running_test.split('::')[0] + ',' + running_test.split('::')[-1].split(' (')[0] + ',' + '{0}' + '\\n')
+            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{0}' + '\\n')
+        
         if callFunction() == 'hello':
             import os
-            running_test = os.environ.get('PYTEST_CURRENT_TEST')
+            running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
             with open('{TEST_LOG_PATH}', 'a') as fi:
-                fi.write(running_test.split('::')[0] + ',' + running_test.split('::')[-1].split(' (')[0] + ',' + '{1}' + '\\n')
+                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{1}' + '\\n')
             print('this function exists')
         else:
             import os
-            running_test = os.environ.get('PYTEST_CURRENT_TEST')
+            running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
             with open('{TEST_LOG_PATH}', 'a') as fi:
-                fi.write(running_test.split('::')[0] + ',' + running_test.split('::')[-1].split(' (')[0] + ',' + '{2}' + '\\n')
+                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{2}' + '\\n')
     elif x == 1:
         import os
-        running_test = os.environ.get('PYTEST_CURRENT_TEST')
+        running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
         with open('{TEST_LOG_PATH}', 'a') as fi:
-            fi.write(running_test.split('::')[0] + ',' + running_test.split('::')[-1].split(' (')[0] + ',' + '{3}' + '\\n')
+            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{3}' + '\\n')
         y = someOtherFunction(x)
         if y < 12 or y >= 18:
             import os
-            running_test = os.environ.get('PYTEST_CURRENT_TEST')
+            running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
             with open('{TEST_LOG_PATH}', 'a') as fi:
-                fi.write(running_test.split('::')[0] + ',' + running_test.split('::')[-1].split(' (')[0] + ',' + '{5}' + '\\n')
+                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{5}' + '\\n')
             print('you are approved!')
         else:
             import os
-            running_test = os.environ.get('PYTEST_CURRENT_TEST')
+            running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
             with open('{TEST_LOG_PATH}', 'a') as fi:
-                fi.write(running_test.split('::')[0] + ',' + running_test.split('::')[-1].split(' (')[0] + ',' + '{6}' + '\\n')
+                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{6}' + '\\n')
             print('you are NOT allowed!')
         return 1
     else:
         import os
-        running_test = os.environ.get('PYTEST_CURRENT_TEST')
+        running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
         with open('{TEST_LOG_PATH}', 'a') as fi:
-            fi.write(running_test.split('::')[0] + ',' + running_test.split('::')[-1].split(' (')[0] + ',' + '{4}' + '\\n')
+            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{4}' + '\\n')
         return 2
 """
     expected = ast.parse(injected_code)
@@ -255,27 +254,27 @@ def foo(x):
 def foo(x):
     for i in range(0, x):
         import os
-        running_test = os.environ.get('PYTEST_CURRENT_TEST')
+        running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
         with open('{TEST_LOG_PATH}', 'a') as fi:
-            fi.write(running_test.split('::')[0] + ',' + running_test.split('::')[-1].split(' (')[0] + ',' + '{0}' + '\\n')
+            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{0}' + '\\n')
         print(i)
     
     while x < 10:
         import os
-        running_test = os.environ.get('PYTEST_CURRENT_TEST')
+        running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
         with open('{TEST_LOG_PATH}', 'a') as fi:
-            fi.write(running_test.split('::')[0] + ',' + running_test.split('::')[-1].split(' (')[0] + ',' + '{1}' + '\\n')
+            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{1}' + '\\n')
         if x > 5:
             import os
-            running_test = os.environ.get('PYTEST_CURRENT_TEST')
+            running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
             with open('{TEST_LOG_PATH}', 'a') as fi:
-                fi.write(running_test.split('::')[0] + ',' + running_test.split('::')[-1].split(' (')[0] + ',' + '{2}' + '\\n')
+                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{2}' + '\\n')
             print("bah")
         else:
             import os
-            running_test = os.environ.get('PYTEST_CURRENT_TEST')
+            running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
             with open('{TEST_LOG_PATH}', 'a') as fi:
-                fi.write(running_test.split('::')[0] + ',' + running_test.split('::')[-1].split(' (')[0] + ',' + '{3}' + '\\n')
+                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{3}' + '\\n')
         x = x + 2
 """
     expected = ast.parse(injected_code)
