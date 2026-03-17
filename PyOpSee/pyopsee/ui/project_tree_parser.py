@@ -1,18 +1,21 @@
-# parse project tree into require data structures
+import json
+
+TOP_LEVEL_CLASS_NAME = "Top-Level-Functions"
 
 # TODO try without IDs first, then refactor to add them in?
-TOP_LEVEL_CLASS_NAME = "Top-Level-Functions"
 
 class ProjectTreeParser:
     tests : dict
     test_coverage : dict
     classes : dict
     functions : dict
-    branch_totals : dict
+    branch_totals : dict # TODO deal with this
     
-    def __init__(self, project_tree:dict, test_names:list):
+    def __init__(self, project_tree:str, test_names:list):
+        self.classes = dict()
+        self.functions = dict()
         self._generate_test_data(test_names)
-        self._generate_test_coverage_data(project_tree)
+        self._generate_test_coverage_data(json.loads(project_tree))
     
     def _generate_test_data(self, test_names):
         # entry: {id:"t01", name:"test_name"},
