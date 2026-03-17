@@ -6,15 +6,12 @@ TOP_LEVEL_CLASS_NAME = "Top-Level-Functions"
 # TODO removed branch totals and put with classes and functions - need to make sure it makes sense
 
 class ProjectTreeParser:
-    tests : list
-    test_coverage : dict
-    classes : dict
-    functions : dict
-    
     # ASSUMPTION: project_tree is json str version of the tree
     def __init__(self, project_tree:str, test_names:list):
         self.classes = dict()
         self.functions = dict()
+        self.test_coverage = dict()
+        self.tests = list()
         self._generate_test_data(test_names)
         self._generate_test_coverage_data(json.loads(project_tree))
     
@@ -27,7 +24,7 @@ class ProjectTreeParser:
         function_name = function["name"]
         function_start = function["lineno"]
         function_end = function["end_lineno"]
-        function_lines = function_end-function_start # TODO confirm end - start will give right num lines
+        function_lines = function_end-function_start + 1
         self.functions[(class_name, function_name)] = {"size": function_lines, "num_branches": len(function["branches"])}
         self.classes[class_name]["size"] += function_lines
         self.classes[class_name]["num_branches"] += len(function["branches"])
