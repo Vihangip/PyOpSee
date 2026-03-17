@@ -3,16 +3,9 @@ import ast
 
 # function to traverse the project_tree
 def add_logs(project_tree_root: Module, log_file_path: str):
-    # loop over classes
-    for cl in project_tree_root.classes:
-        for fn in cl.methods:
-            for br in fn.branches:
-                add_log(br, log_file_path)
-    
-    # loop over top-level functions
-    for fn in project_tree_root.functions:
-        for br in fn.branches:
-            add_log(br, log_file_path)
+    # loop over all branches
+    for br in project_tree_root.branches():
+        add_log(br, log_file_path)
     
     ast.fix_missing_locations(project_tree_root.root_node)
 
