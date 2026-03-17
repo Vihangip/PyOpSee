@@ -239,3 +239,48 @@ def foo(x):
     # assert (ast.unparse(project_tree.root_node) == ast.unparse(expected)) # commented out because it won't always be reliable
     assert (ast.dump(project_tree.root_node, indent=2, annotate_fields=True, include_attributes=False) 
             == ast.dump(expected, indent=2, annotate_fields=True, include_attributes=False))
+    
+def test_loop():
+    original_code = """
+def foo(x):
+    for i in range(0, x):
+        print(i)
+    
+    while x < 10:
+        if x > 5:
+            print("bah")
+        x = x + 2
+"""
+    injected_code = f"""
+def foo(x):
+    for i in range(0, x):
+        import os
+        running_test = os.environ.get('PYTEST_CURRENT_TEST')
+        with open('{TEST_LOG_PATH}', 'a') as fi:
+            fi.write(running_test.split('::')[0] + ',' + running_test.split('::')[-1].split(' (')[0] + ',' + '{0}' + '\\n')
+        print(i)
+    
+    while x < 10:
+        import os
+        running_test = os.environ.get('PYTEST_CURRENT_TEST')
+        with open('{TEST_LOG_PATH}', 'a') as fi:
+            fi.write(running_test.split('::')[0] + ',' + running_test.split('::')[-1].split(' (')[0] + ',' + '{1}' + '\\n')
+        if x > 5:
+            import os
+            running_test = os.environ.get('PYTEST_CURRENT_TEST')
+            with open('{TEST_LOG_PATH}', 'a') as fi:
+                fi.write(running_test.split('::')[0] + ',' + running_test.split('::')[-1].split(' (')[0] + ',' + '{2}' + '\\n')
+            print("bah")
+        else:
+            import os
+            running_test = os.environ.get('PYTEST_CURRENT_TEST')
+            with open('{TEST_LOG_PATH}', 'a') as fi:
+                fi.write(running_test.split('::')[0] + ',' + running_test.split('::')[-1].split(' (')[0] + ',' + '{3}' + '\\n')
+        x = x + 2
+"""
+    expected = ast.parse(injected_code)
+    project_tree = source_to_project_tree("test", original_code)
+    add_logs(project_tree, TEST_LOG_PATH)
+    # assert (ast.unparse(project_tree.root_node) == ast.unparse(expected)) # commented out because it won't always be reliable
+    assert (ast.dump(project_tree.root_node, indent=2, annotate_fields=True, include_attributes=False) 
+            == ast.dump(expected, indent=2, annotate_fields=True, include_attributes=False))
