@@ -1,10 +1,9 @@
-from pyopsee.project_tree import Function
-
+from pyopsee.project_tree import Module
 
 class SourceFileParser:
     
     @staticmethod
-    def parse_file(file_path: str, functions: list[Function]) -> dict[int, str]:
+    def parse_file(file_path: str, module: Module) -> dict[int, str]:
         
         with open(file_path, "r", encoding="utf-8") as source_file:
             source_lines = source_file.readlines()
@@ -12,7 +11,14 @@ class SourceFileParser:
         parsed_lines: dict[int, str] = {}
         total_lines = len(source_lines)
 
-        for function in functions:
+        # Collect both top-level functions and class methods
+        all_functions = []
+        all_functions.extend(module.functions)
+        for cls in module.classes:
+            all_functions.extend(cls.methods)
+
+        # Add lines in range of each function to the parsed lines
+        for function in all_functions:
             lineno = function.lineno
             end_lineno = function.end_lineno
 
