@@ -25,7 +25,7 @@ class ProjectTreeParser:
         function_start = function["lineno"]
         function_end = function["end_lineno"]
         function_lines = function_end-function_start + 1
-        self.functions[(class_name, function_name)] = {"size": function_lines, "num_branches": len(function["branches"])}
+        self.functions[f"{class_name}.{function_name}"] = {"size": function_lines, "num_branches": len(function["branches"])}
         self.classes[class_name]["size"] += function_lines
         self.classes[class_name]["num_branches"] += len(function["branches"])
 

@@ -2,6 +2,7 @@ from pyopsee.project_tree import *
 from pyopsee.ui.project_tree_parser import *
 
 
+
 def test_one_branch_covered():
     if_elif_else = """def foo():
     if baz:
@@ -19,7 +20,7 @@ def test_one_branch_covered():
     parser = ProjectTreeParser(tree.to_json_str(), ["fake"])
     assert 'fake' in parser.get_coverage_by_test()
     assert 'Top-Level-Functions' in parser.get_classes()
-    assert ('Top-Level-Functions', 'foo') in parser.get_functions()
+    assert "Top-Level-Functions.foo" in parser.get_functions()
     assert 'Top-Level-Functions' in parser.get_coverage_by_test()['fake']
     assert 'foo' in parser.get_coverage_by_test()['fake']['Top-Level-Functions']
     assert parser.get_coverage_by_test()['fake']['Top-Level-Functions']['foo']['lines'] == 10
