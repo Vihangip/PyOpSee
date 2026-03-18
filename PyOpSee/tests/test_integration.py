@@ -5,6 +5,7 @@ from pyopsee.project_tree import source_to_project_tree
 
 # Begin code written by Cursor on March 17, 2026
 def test_run_tests_with_modified_ast_writes_expected_csv(tmp_path, monkeypatch):
+    # all of these are dummy paths and are used in the test runner to avoid using real paths
     repo_root = tmp_path / "repo"
     demo_project_dir = repo_root / DEMO_PROJECT_NAME
     source_file_name = "source_under_test.py"
@@ -19,9 +20,11 @@ def foo(x):
         return 1
     return 2
 """
-
+    # create the project tree from the source code
     project_tree = source_to_project_tree("source_under_test", source_code)
     expected_branch_id = str(next(project_tree.branches()).branch_id)
+    
+    # inject the logs into the project tree
     add_logs(project_tree, str(log_path))
     modified_ast = project_tree.root_node
 
@@ -34,14 +37,15 @@ def test_logs_branch_hit():
 def test_logs_branch_not_hit():
     assert foo(1) == 2
 """
-    # this needs to be done as the test runner looks for the DEMO_PROJECT_NAME directory to copy the test file from
+    # create the demo project directory to copy the test file from
     demo_project_dir.mkdir(parents=True)
     (demo_project_dir / test_file_name).write_text(test_code)
 
-    # monkeypatch the test runner to use the correct dummy paths for this test (to avoid using real paths)
+    # monkeypatch the test runner to use the correct dummy constants for this test (to avoid using real paths)
     monkeypatch.setattr(test_runner, "REPO_ROOT", str(repo_root), raising=False)
     monkeypatch.setattr(test_runner, "TMP_DIR", str(tmp_dir), raising=False)
 
+    # run the tests against the injected source code to create CSV
     test_runner.run_tests(modified_ast, source_file_name, test_file_name)
 
     assert log_path.exists()
