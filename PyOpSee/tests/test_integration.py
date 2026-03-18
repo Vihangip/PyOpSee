@@ -1,17 +1,16 @@
 from pyopsee.log import add_logs
 from pyopsee import test_runner
-from pyopsee.constants import DEMO_PROJECT_NAME
+from pyopsee.constants import DEFAULT_DEMO_PROJECT_NAME
 from pyopsee.project_tree import source_to_project_tree
 
 # Begin code written by Cursor on March 17, 2026
-def test_run_tests_with_modified_ast_writes_expected_csv(tmp_path, monkeypatch):
+def test_run_tests_with_modified_ast_writes_expected_csv(tmp_path):
     # all of these are dummy paths and are used in the test runner to avoid using real paths
     repo_root = tmp_path / "repo"
-    demo_project_dir = repo_root / DEMO_PROJECT_NAME
+    demo_project_dir = repo_root / DEFAULT_DEMO_PROJECT_NAME
     source_file_name = "source_under_test.py"
     test_file_name = "test_source_under_test.py"
     log_path = tmp_path / "test_analysis.csv"
-    tmp_dir = tmp_path / ".tmp"
 
     # in reality, this is retrieved directly from the demo project's source code to pass into source_to_project_tree()
     source_code = """
@@ -41,12 +40,8 @@ def test_logs_branch_not_hit():
     demo_project_dir.mkdir(parents=True)
     (demo_project_dir / test_file_name).write_text(test_code)
 
-    # monkeypatch the test runner to use the correct dummy constants for this test (to avoid using real paths)
-    monkeypatch.setattr(test_runner, "REPO_ROOT", str(repo_root), raising=False)
-    monkeypatch.setattr(test_runner, "TMP_DIR", str(tmp_dir), raising=False)
-
     # run the tests against the injected source code to create CSV
-    test_runner.run_tests(modified_ast, source_file_name, test_file_name)
+    test_runner.run_tests(modified_ast, source_file_name, test_file_name, demo_project_dir)
 
     assert log_path.exists()
     rows = [line.strip() for line in log_path.read_text().splitlines() if line.strip()]
