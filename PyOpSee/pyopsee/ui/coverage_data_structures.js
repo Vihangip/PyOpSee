@@ -83,19 +83,19 @@ const TEST_COVERAGE = {
 
 
 const PY_CODE = {
-  "1": "def add(a, b):",
-  "2": "    return a + b",
-  "4": "def encode_token(user_id):",
-  "5": "    payload = {",
-  "6": "        'sub': user_id,",
-  "7": "        'exp': datetime.utcnow()",
-  "9": "    return jwt.encode(payload, SECRET_KEY)",
-  "11": "def decode_token(token):",
-  "16": "        raise AuthError('Token expired')",
-  "17": "    except jwt.InvalidTokenError:",
-  "18": "        raise AuthError('Invalid token')",
-  "23": "        return None",
-  "24": "    return encode_token(user_id)"
+  1: "def add(a, b):",
+  2: "    return a + b",
+  4: "def encode_token(user_id):",
+  5: "    payload = {",
+  6: "        'sub': user_id,",
+  7: "        'exp': datetime.utcnow()",
+  9: "    return jwt.encode(payload, SECRET_KEY)",
+  11: "def decode_token(token):",
+  16: "        raise AuthError('Token expired')",
+  17: "    except jwt.InvalidTokenError:",
+  18: "        raise AuthError('Invalid token')",
+  23: "        return None",
+  24: "    return encode_token(user_id)"
 }
 
 const BRANCH_TOTALS = [

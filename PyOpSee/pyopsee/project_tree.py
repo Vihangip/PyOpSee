@@ -23,6 +23,8 @@ class Branch:
 @dataclass
 class Function:
     name: str
+    lineno: int
+    end_lineno: int
     branches: list[Branch]
 
 
