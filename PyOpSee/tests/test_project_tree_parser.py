@@ -17,7 +17,7 @@ def test_one_branch_covered():
     """
     tree = source_to_project_tree('if_elif_else', if_elif_else)
     tree.functions[0].branches[0].hit_test_names=['fake']
-    parser = ProjectTreeParser(tree.to_json_str(), ["fake"])
+    parser = ProjectTreeParser.generate_project_tree_data(tree, ["fakemodule::fakeclass::fakeName"])
     assert 'fake' in parser.get_coverage_by_test()
     assert 'Top-Level-Functions' in parser.get_classes()
     assert "Top-Level-Functions.foo" in parser.get_functions()
