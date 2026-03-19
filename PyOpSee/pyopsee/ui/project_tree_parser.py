@@ -52,6 +52,9 @@ def _parse_function_coverage(class_name, function: Function, parsed_tree_coverag
     for branch in function.branches:
         hit_test_names = branch.hit_test_names
         branch_id = branch.branch_id
+        line_num = branch.line_to_annotate
+        if branch_id not in parsed_tree_coverage.id_to_line:
+            parsed_tree_coverage.id_to_line[branch_id] = line_num
         for test in hit_test_names:
             test_coverage = parsed_tree_coverage.test_coverage
             test_coverage.setdefault(test, dict())
@@ -61,8 +64,7 @@ def _parse_function_coverage(class_name, function: Function, parsed_tree_coverag
             class_coverage.all_branch_hit_ids.append(branch_id)
             class_coverage.functions.setdefault(function_name, list())
             class_coverage.functions[function_name].append(branch_id)
-    return 
-
+    
 def _parse_test_coverage_data(project_tree: Module) -> ParsedTreeCoverage:
     parsed_tree_coverage = ParsedTreeCoverage()
     if project_tree.functions: # there are top level functions
@@ -76,4 +78,5 @@ def _parse_test_coverage_data(project_tree: Module) -> ParsedTreeCoverage:
         for function in entry.methods:
             _parse_function_coverage(class_name, function, parsed_tree_coverage)
 
+    parsed_tree_coverage.line_counter.extend(list(parsed_tree_coverage.id_to_line.values())) # TODO
     return parsed_tree_coverage
