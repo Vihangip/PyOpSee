@@ -1,28 +1,36 @@
-# This file will have our CLI, and is run when our module is run from the terminal
-# e.g. `python -m pyopsee`
-print("PyOpSee")
+import argparse
+import os
 
-"""
-LOG_FILE_PATH = output/log_${uuid}.csv
-code_file = args[1]
-test_file = args[2]
+from .constants import REPO_ROOT, LOG_FILE_PATH
+from .project_tree import source_to_project_tree, prune_project_tree
+from .log import add_logs
+from .test_runner import run_tests, populate_project_tree
 
-# Ron:
-code_text = read(code_file)
-code_ast = to_ast(code_text)
-ast_with_else = mod_ast(code_ast)
-project_tree = create_project_tree(ast_with_else) # project_tree contains branchIds and AST nodes
+def parse_args():
+    parser = argparse.ArgumentParser("pyopsee")
+    parser.add_argument("source_file", help="The name of the source file under test.", type=str)
+    parser.add_argument("test_file", help="The name of the test file being analyzed.", type=str)
+    parser.add_argument("project_dir", help="The name of the directory in project root containing the project to analyze", type=str)
+    args = parser.parse_args()
+    return args
 
-# Ofek
-injected_ast = inject(project_tree, LOG_FILE_PATH) # likely directly modifies ast_with_else to add log statements
+args = parse_args()
 
-# Daven
-injected_code = unast(injected_ast)
-run_tests(test_file, injected_code)
-populated_tree = populate_tree(project_tree, LOG_FILE_PATH)
-tree_json = json_serialize(populated_tree)
-write_to_file(tree_json)
+project_path = os.path.join(REPO_ROOT, args.project_dir)
 
-# Vihangi/Erica:
-visualize(TREE_JSON_FILE_PATH)
-"""
+code_path = os.path.join(project_path, args.source_file)
+with open(code_path, 'r') as file:
+    code_text = file.read()
+
+# remove the .py suffix for the module name
+project_tree = source_to_project_tree((args.source_file).split()[0], code_text)
+
+add_logs(project_tree, LOG_FILE_PATH)
+
+run_tests(project_tree.root_node, args.source_file, args.test_file, project_path, LOG_FILE_PATH)
+
+populate_project_tree(project_tree, LOG_FILE_PATH)
+
+prune_project_tree(project_tree)
+
+# TODO: visualize the project_tree
