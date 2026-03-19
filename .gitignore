@@ -9,3 +9,5 @@ venv.bak/
 __pycache__
 .pytest_cache
 .idea
+.tmp
+test_analysis.csv
