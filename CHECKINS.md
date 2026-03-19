@@ -3,6 +3,24 @@ information/details besides what's required for the check-ins that's fine too. M
 to sign off on your check-in each week (before the deadline); typically you should discuss your material with them
 before finalizing it here.
 
+# Project 2 Check-in 4
+
+### Status of implementation so far
+All individual modules are either done or nearly done. Next steps are integration, testing, and feature extensions (time permitting).
+
+### Plans for final user study
+No firm plans yet, we've been mostly focused on implementation this past week.
+
+### Planned timeline for remaining days
+- Sunday, Mar 22: Deadline to integrate all modules
+- Wednesday, Mar 25: Run second user study
+- Friday, Mar 27: Iterate based on bugs, user study feedback
+- Monday, Mar 30: Start work on video
+
+### Progress against initial timeline
+- Well ahead of schedule
+- Done all tasks we identified in Check-in 2
+
 # Project 2 Check-in 3
 
 ### Mockup of How the Project is Planned to Operate
