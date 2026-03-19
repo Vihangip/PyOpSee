@@ -1,4 +1,5 @@
 import json
+from project_tree import Module
 
 TOP_LEVEL_CLASS_NAME = "Top-Level-Functions"
 
@@ -7,20 +8,18 @@ TOP_LEVEL_CLASS_NAME = "Top-Level-Functions"
 
 class ProjectTreeParser:
     # ASSUMPTION: project_tree is json str version of the tree
-    def __init__(self, project_tree:str, test_names:list):
-        self.classes = dict()
-        self.functions = dict()
-        self.test_coverage = dict()
-        self.tests = list()
-        self._generate_test_data(test_names)
-        self._generate_test_coverage_data(json.loads(project_tree))
+    @staticmethod
+    def generate_test_coverage_data(project_tree:Module, test_names:list):
+        tests = generate_test_data(test_names)
+        test_coverage = generate_test_coverage_data(project_tree)
+        return tests, test_coverage
     
-    def _generate_test_data(self, test_names):
+    def generate_test_data(self, test_names):
         # TODO figure out if we want to parse these further
         self.tests = test_names
         return
     
-    def _parse_function_coverage(self, class_name, function):
+    def parse_function_coverage(self, class_name, function):
         function_name = function["name"]
         function_start = function["lineno"]
         function_end = function["end_lineno"]
