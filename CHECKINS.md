@@ -20,6 +20,14 @@ No firm plans yet, we've been mostly focused on implementation this past week.
 ### Progress against initial timeline
 - Well ahead of schedule
 - Done all tasks we identified in Check-in 2
+  
+### TA feedback
+
+- Progress is good
+- If you're far ahead, consider adding more
+  - E.g. path or MC/DC coverage
+- Final "product" doesn't have to install as a package/module
+  - Graders will follow instructions in README to run
 
 # Project 2 Check-in 3
 
