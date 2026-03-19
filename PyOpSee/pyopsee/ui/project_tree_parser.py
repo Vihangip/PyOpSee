@@ -1,5 +1,4 @@
 from dataclasses import dataclass, field
-import json
 from pyopsee.project_tree import Module, Function
 
 TOP_LEVEL_CLASS_NAME = "Top-Level-Functions"
@@ -33,8 +32,7 @@ class ParsedTreeCoverage:
     classes: dict[str, ParsedClass] = field(default_factory=dict)
     functions: dict[str, ParsedFunction] = field(default_factory=dict)
     test_coverage: dict[str, dict[str, ClassCoverage]] = field(default_factory=dict)
-    id_to_line: dict[str, int] = field(default_factory=dict)
-    line_counter: list[int] = field(default_factory=list)
+    id_to_line: dict[int, int] = field(default_factory=dict)
 
 
 def parse_project_tree(project_tree: Module, test_names: list) -> tuple[list[ParsedTest], ParsedTreeCoverage]:
@@ -88,5 +86,4 @@ def _parse_test_coverage_data(project_tree: Module) -> ParsedTreeCoverage:
         for function in entry.methods:
             _parse_function_coverage(class_name, function, parsed_tree_coverage)
 
-    parsed_tree_coverage.line_counter.extend(list(parsed_tree_coverage.id_to_line.values())) # TODO
     return parsed_tree_coverage
