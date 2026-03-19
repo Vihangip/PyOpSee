@@ -270,3 +270,51 @@ def test_parse_file_with_multiple_classes(tmp_path):
         7: "        pass",
     }
 
+
+def test_parse_file_caps_at_max_10_lines(tmp_path):
+    file_path = tmp_path / "sample.py"
+    file_path.write_text(
+        "def long_function():\n"  
+        "    line2\n" 
+        "    line3\n"  
+        "    line4\n"  
+        "    line5\n"  
+        "    line6\n" 
+        "    line7\n" 
+        "    line8\n"  
+        "    line9\n"
+        "    line10\n"
+        "    line11\n"
+        "    line12\n"
+        "    line13\n"
+        "    line14\n"
+        "    line15\n", 
+        encoding="utf-8",
+    )
+
+    module = Module(
+        name="sample",
+        functions=[
+            Function(name="long_function", branches=[], lineno=1, end_lineno=15),
+        ],
+        classes=[],
+        root_node=Pass(),
+    )
+
+    parsed = SourceFileParser.parse_file(str(file_path), module)
+
+    assert parsed == {
+        1: "def long_function():",
+        2: "    line2",
+        3: "    line3",
+        4: "    line4",
+        5: "    line5",
+        6: "    line6",
+        7: "    line7",
+        8: "    line8",
+        9: "    line9",
+        10: "    line10",
+    }
+    
+    assert 11 not in parsed
+    assert 15 not in parsed
