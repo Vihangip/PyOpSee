@@ -50,28 +50,34 @@ def _parse_test_data(test_names: list) -> dict:
 
 def _parse_function_coverage(class_name, function: Function, parsed_tree_coverage: ParsedTreeCoverage):
     function_name = function.name
+    function_key = f"{class_name}.{function.name}"
     function_lines = function.end_lineno-function.lineno + 1
-    parsed_tree_coverage.functions[f"{class_name}.{function.name}"] = ParsedFunction(function_lines, len(function.branches), 
-                                                                                     [], function.lineno, function.end_lineno)
-    parsed_tree_coverage.classes[class_name].size += function_lines
-    parsed_tree_coverage.classes[class_name].num_branches += len(function.branches)
+    function_branches = function.branches
 
-    for branch in function.branches:
-        hit_test_names = branch.hit_test_names
+    branch_ids = list()
+    test_to_branch_ids = dict()
+    for branch in function_branches:
         branch_id = branch.branch_id
-        line_num = branch.line_to_annotate
-        parsed_tree_coverage.functions[f"{class_name}.{function.name}"].branch_ids.append(branch_id)
-        if branch_id not in parsed_tree_coverage.id_to_line:
-            parsed_tree_coverage.id_to_line[branch_id] = line_num
-        for test in hit_test_names:
-            test_coverage = parsed_tree_coverage.test_coverage
-            test_coverage.setdefault(test, dict())
-            test_coverage[test].setdefault(class_name, ClassCoverage())
-            
-            class_coverage = test_coverage[test][class_name]
-            class_coverage.all_branch_hit_ids.append(branch_id)
-            class_coverage.functions.setdefault(function_name, list())
-            class_coverage.functions[function_name].append(branch_id)
+        parsed_tree_coverage.id_to_line.setdefault(branch_id, branch.line_to_annotate)
+        branch_ids.append(branch_id)
+
+        for test in branch.hit_test_names:
+            test_to_branch_ids.setdefault(test, list()).append(branch_id)
+    
+    parsed_tree_coverage.functions[function_key] = ParsedFunction(function_lines, len(function_branches), 
+                                                    branch_ids, function.lineno, function.end_lineno)
+    parsed_tree_coverage.classes[class_name].size += function_lines
+    parsed_tree_coverage.classes[class_name].num_branches += len(function_branches)
+
+    test_coverage = parsed_tree_coverage.test_coverage
+    for test, hit_branch_ids in test_to_branch_ids.items():
+        test_coverage.setdefault(test, dict())
+        test_coverage[test].setdefault(class_name, ClassCoverage())
+        
+        class_coverage = test_coverage[test][class_name]
+        class_coverage.all_branch_hit_ids.extend(hit_branch_ids)
+        class_coverage.functions.setdefault(function_name, list())
+        class_coverage.functions[function_name].extend(hit_branch_ids)
     
 def _parse_test_coverage_data(project_tree: Module) -> ParsedTreeCoverage:
     parsed_tree_coverage = ParsedTreeCoverage()
