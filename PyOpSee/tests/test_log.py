@@ -14,29 +14,31 @@ def foo(x):
     else:
         return 2
 """
+    project_tree = source_to_project_tree("test", original_code)
+    branch_ids = [br.branch_id for br in project_tree.branches()]
+
     injected_code = f"""
 def foo(x):
     if x == 0:
         import os
         running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
         with open('{TEST_LOG_PATH}', 'a') as fi:
-            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{0}' + '\\n')
+            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[0]}' + '\\n')
         return 0
     elif x == 1:
         import os
         running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
         with open('{TEST_LOG_PATH}', 'a') as fi:
-            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{1}' + '\\n')
+            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[1]}' + '\\n')
         return 1
     else:
         import os
         running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
         with open('{TEST_LOG_PATH}', 'a') as fi:
-            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{2}' + '\\n')
+            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[2]}' + '\\n')
         return 2
 """
     expected = ast.parse(injected_code)
-    project_tree = source_to_project_tree("test", original_code)
     add_logs(project_tree, TEST_LOG_PATH)
     # assert (ast.unparse(project_tree.root_node) == ast.unparse(expected)) # commented out because it won't always be reliable
     assert (ast.dump(project_tree.root_node, indent=2, annotate_fields=True, include_attributes=False) 
@@ -53,6 +55,9 @@ class MyClass():
         else:
             return 2
 """
+    project_tree = source_to_project_tree("test", original_code)
+    branch_ids = [br.branch_id for br in project_tree.branches()]
+
     injected_code = f"""
 class MyClass():
     def foo(x):
@@ -60,23 +65,22 @@ class MyClass():
             import os
             running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
             with open('{TEST_LOG_PATH}', 'a') as fi:
-                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{0}' + '\\n')
+                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[0]}' + '\\n')
             return 0
         elif x == 1:
             import os
             running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
             with open('{TEST_LOG_PATH}', 'a') as fi:
-                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{1}' + '\\n')
+                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[1]}' + '\\n')
             return 1
         else:
             import os
             running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
             with open('{TEST_LOG_PATH}', 'a') as fi:
-                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{2}' + '\\n')
+                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[2]}' + '\\n')
             return 2
 """
     expected = ast.parse(injected_code)
-    project_tree = source_to_project_tree("test", original_code)
     add_logs(project_tree, TEST_LOG_PATH)
     # assert (ast.unparse(project_tree.root_node) == ast.unparse(expected)) # commented out because it won't always be reliable
     assert (ast.dump(project_tree.root_node, indent=2, annotate_fields=True, include_attributes=False) 
@@ -106,6 +110,9 @@ def bar():
         print('a different branch')
         return y + 5
 """
+    project_tree = source_to_project_tree("test", original_code)
+    branch_ids = [br.branch_id for br in project_tree.branches()]
+
     injected_code = f"""
 class MyClass():
     def foo(x):
@@ -113,19 +120,19 @@ class MyClass():
             import os
             running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
             with open('{TEST_LOG_PATH}', 'a') as fi:
-                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{0}' + '\\n')
+                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[0]}' + '\\n')
             return 0
         elif x == 1:
             import os
             running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
             with open('{TEST_LOG_PATH}', 'a') as fi:
-                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{1}' + '\\n')
+                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[1]}' + '\\n')
             return 1
         else:
             import os
             running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
             with open('{TEST_LOG_PATH}', 'a') as fi:
-                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{2}' + '\\n')
+                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[2]}' + '\\n')
             return 2
 
 def bar():
@@ -134,38 +141,37 @@ def bar():
         import os
         running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
         with open('{TEST_LOG_PATH}', 'a') as fi:
-            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{3}' + '\\n')
+            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[3]}' + '\\n')
         print('gotcha!')
         return y + 2
     else:
         import os
         running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
         with open('{TEST_LOG_PATH}', 'a') as fi:
-            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{4}' + '\\n')
+            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[4]}' + '\\n')
         
     if y == 12:
         import os
         running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
         with open('{TEST_LOG_PATH}', 'a') as fi:
-            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{5}' + '\\n')
+            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[5]}' + '\\n')
         print('surprise!')
         y = y - 2
     elif y == 23:
         import os
         running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
         with open('{TEST_LOG_PATH}', 'a') as fi:
-            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{6}' + '\\n')
+            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[6]}' + '\\n')
         print('a different branch')
         return y + 5
     else:
         import os
         running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
         with open('{TEST_LOG_PATH}', 'a') as fi:
-            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{7}' + '\\n')
+            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[7]}' + '\\n')
    
 """
     expected = ast.parse(injected_code)
-    project_tree = source_to_project_tree("test", original_code)
     add_logs(project_tree, TEST_LOG_PATH)
     # assert (ast.unparse(project_tree.root_node) == ast.unparse(expected)) # commented out because it won't always be reliable
     assert (ast.dump(project_tree.root_node, indent=2, annotate_fields=True, include_attributes=False) 
@@ -187,53 +193,55 @@ def foo(x):
     else:
         return 2
 """
+    project_tree = source_to_project_tree("test", original_code)
+    branch_ids = [br.branch_id for br in project_tree.branches()]
+
     injected_code = f"""
 def foo(x):
     if x == 0:
         import os
         running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
         with open('{TEST_LOG_PATH}', 'a') as fi:
-            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{0}' + '\\n')
+            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[0]}' + '\\n')
         
         if callFunction() == 'hello':
             import os
             running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
             with open('{TEST_LOG_PATH}', 'a') as fi:
-                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{1}' + '\\n')
+                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[1]}' + '\\n')
             print('this function exists')
         else:
             import os
             running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
             with open('{TEST_LOG_PATH}', 'a') as fi:
-                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{2}' + '\\n')
+                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[2]}' + '\\n')
     elif x == 1:
         import os
         running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
         with open('{TEST_LOG_PATH}', 'a') as fi:
-            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{3}' + '\\n')
+            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[3]}' + '\\n')
         y = someOtherFunction(x)
         if y < 12 or y >= 18:
             import os
             running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
             with open('{TEST_LOG_PATH}', 'a') as fi:
-                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{5}' + '\\n')
+                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[5]}' + '\\n')
             print('you are approved!')
         else:
             import os
             running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
             with open('{TEST_LOG_PATH}', 'a') as fi:
-                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{6}' + '\\n')
+                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[6]}' + '\\n')
             print('you are NOT allowed!')
         return 1
     else:
         import os
         running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
         with open('{TEST_LOG_PATH}', 'a') as fi:
-            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{4}' + '\\n')
+            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[4]}' + '\\n')
         return 2
 """
     expected = ast.parse(injected_code)
-    project_tree = source_to_project_tree("test", original_code)
     add_logs(project_tree, TEST_LOG_PATH)
     # assert (ast.unparse(project_tree.root_node) == ast.unparse(expected)) # commented out because it won't always be reliable
     assert (ast.dump(project_tree.root_node, indent=2, annotate_fields=True, include_attributes=False) 
@@ -250,35 +258,37 @@ def foo(x):
             print("bah")
         x = x + 2
 """
+    project_tree = source_to_project_tree("test", original_code)
+    branch_ids = [br.branch_id for br in project_tree.branches()]
+
     injected_code = f"""
 def foo(x):
     for i in range(0, x):
         import os
         running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
         with open('{TEST_LOG_PATH}', 'a') as fi:
-            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{0}' + '\\n')
+            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[0]}' + '\\n')
         print(i)
     
     while x < 10:
         import os
         running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
         with open('{TEST_LOG_PATH}', 'a') as fi:
-            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{1}' + '\\n')
+            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[1]}' + '\\n')
         if x > 5:
             import os
             running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
             with open('{TEST_LOG_PATH}', 'a') as fi:
-                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{2}' + '\\n')
+                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[2]}' + '\\n')
             print("bah")
         else:
             import os
             running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
             with open('{TEST_LOG_PATH}', 'a') as fi:
-                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{3}' + '\\n')
+                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[3]}' + '\\n')
         x = x + 2
 """
     expected = ast.parse(injected_code)
-    project_tree = source_to_project_tree("test", original_code)
     add_logs(project_tree, TEST_LOG_PATH)
     # assert (ast.unparse(project_tree.root_node) == ast.unparse(expected)) # commented out because it won't always be reliable
     assert (ast.dump(project_tree.root_node, indent=2, annotate_fields=True, include_attributes=False) 
