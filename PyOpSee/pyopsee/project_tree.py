@@ -1,4 +1,5 @@
 import ast
+import uuid
 import json
 from ast import AST, NodeVisitor, Pass, If
 from dataclasses import dataclass, asdict
@@ -8,7 +9,7 @@ from typing import TypedDict, Optional
 @dataclass
 class Branch:
     # a unique identifier for this Branch
-    branch_id: int
+    branch_id: str
     # A set of the names of all tests that cover this branch
     hit_test_names: set[str]
     # `body`/`orelse` branch to which logging should be prepended
@@ -89,9 +90,8 @@ class ProjectTreeVisitor(NodeVisitor):
         # unique branch IDs
         self.branch_id: int = -1
 
-    def get_branch_id(self) -> int:
-        self.branch_id += 1
-        return self.branch_id
+    def get_branch_id(self) -> str:
+        return str(uuid.uuid4())
 
     # given an if AST node, scan through the code to find the line
     # number of the "else" label (the ast module doesn't expose this)
