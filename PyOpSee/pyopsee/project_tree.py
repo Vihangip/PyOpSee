@@ -43,6 +43,13 @@ class Module:
     classes: list[Class]
     root_node: AST
 
+    def branches(self):
+        for cl in self.classes:
+            for fn in cl.methods:
+                yield from fn.branches
+        for fn in self.functions:
+            yield from fn.branches
+
     # Convert this project tree into a JSON string
     def to_json_str(self):
         # Some types cannot be converted without modification
