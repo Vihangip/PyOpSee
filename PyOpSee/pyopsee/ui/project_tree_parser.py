@@ -32,11 +32,10 @@ class ParsedTreeCoverage:
     classes: dict[str, ParsedClass] = field(default_factory=dict)
     functions: dict[str, ParsedFunction] = field(default_factory=dict)
     test_coverage: dict[str, dict[str, ClassCoverage]] = field(default_factory=dict)
-    id_to_line: dict[int, int] = field(default_factory=dict)
+    id_to_line: dict[str, int] = field(default_factory=dict)
 
     def to_json_str(self):
         return json.dumps(asdict(self))
-
 
 def parse_project_tree(project_tree: Module, test_names: list) -> tuple[list[ParsedTest], ParsedTreeCoverage]:
     tests = _parse_test_data(test_names)
