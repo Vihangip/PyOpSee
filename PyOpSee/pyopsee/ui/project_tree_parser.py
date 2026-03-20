@@ -1,4 +1,5 @@
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
+import json
 from pyopsee.project_tree import Module, Function
 
 TOP_LEVEL_CLASS_NAME = "Top-Level-Functions"
@@ -12,7 +13,6 @@ class ParsedClass:
 class ParsedFunction:
     size: int
     num_branches: int
-    branch_ids: list
     start_line: int
     end_line: int
 
@@ -34,6 +34,9 @@ class ParsedTreeCoverage:
     test_coverage: dict[str, dict[str, ClassCoverage]] = field(default_factory=dict)
     id_to_line: dict[int, int] = field(default_factory=dict)
 
+    def to_json_str(self):
+        return json.dumps(asdict(self))
+
 
 def parse_project_tree(project_tree: Module, test_names: list) -> tuple[list[ParsedTest], ParsedTreeCoverage]:
     tests = _parse_test_data(test_names)
@@ -54,6 +57,10 @@ def _parse_function_coverage(class_name, function: Function, parsed_tree_coverag
     function_lines = function.end_lineno-function.lineno + 1
     function_branches = function.branches
 
+    parsed_tree_coverage.functions[function_key] = ParsedFunction(function_lines, len(function_branches), function.lineno, function.end_lineno)
+    parsed_tree_coverage.classes[class_name].size += function_lines
+    parsed_tree_coverage.classes[class_name].num_branches += len(function_branches)
+
     branch_ids = list()
     test_to_branch_ids = dict()
     for branch in function_branches:
@@ -63,11 +70,6 @@ def _parse_function_coverage(class_name, function: Function, parsed_tree_coverag
 
         for test in branch.hit_test_names:
             test_to_branch_ids.setdefault(test, list()).append(branch_id)
-    
-    parsed_tree_coverage.functions[function_key] = ParsedFunction(function_lines, len(function_branches), 
-                                                    branch_ids, function.lineno, function.end_lineno)
-    parsed_tree_coverage.classes[class_name].size += function_lines
-    parsed_tree_coverage.classes[class_name].num_branches += len(function_branches)
 
     test_coverage = parsed_tree_coverage.test_coverage
     for test, hit_branch_ids in test_to_branch_ids.items():
