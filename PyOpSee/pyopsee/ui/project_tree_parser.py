@@ -70,7 +70,7 @@ def _parse_function_coverage(class_name, function: Function, parsed_tree_coverag
         parsed_tree_coverage.id_to_line.setdefault(branch_id, branch.line_to_annotate)
         branch_ids.append(branch_id)
 
-        for test in branch.hit_test_names:
+        for test in branch.hit_test_names: # TODO determine contents of hit test names -> will need to map to ID from this?
             test_to_branch_ids.setdefault(test, list()).append(branch_id)
 
     test_coverage = parsed_tree_coverage.test_coverage
