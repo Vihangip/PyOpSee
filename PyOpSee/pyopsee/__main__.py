@@ -9,31 +9,36 @@ from .test_runner import run_tests, populate_project_tree
 
 def parse_args():
     parser = argparse.ArgumentParser("pyopsee")
-    parser.add_argument("source_file", help="The name of the source file under test.", type=str)
-    # parser.add_argument("test_file", help="The name of the test file being analyzed.", type=str)
+    parser.add_argument("source_file", help="The name of the source file1 under test.", type=str)
     parser.add_argument("project_dir", help="The name of the directory in project root containing the project to analyze", type=str)
     args = parser.parse_args()
     return args
-# add the epoch time (in seconds) to the end of the log
 
+# add the epoch time (in seconds) to the end of the log
 log_file_path = os.path.join(LOG_DIR, f"log_{int(time.time())}.csv")
 args = parse_args()
 
 project_path = os.path.join(REPO_ROOT, args.project_dir)
 
-code_path = os.path.join(project_path, args.source_file)
-with open(code_path, 'r') as file:
-    code_text = file.read()
+# these are currently a list to allow for easy switch to anaylzing entire projects
+source_files = [args.source_file]
+project_trees = []
 
-# remove the .py suffix for the module name
-project_tree = source_to_project_tree((args.source_file).split()[0], code_text)
+# create project trees and inject the logs for each source file under test
+for source_file_name in source_files:
+    code_path = os.path.join(project_path, source_file_name)
+    with open(code_path, 'r') as file:
+        code_text = file.read()
+    # remove the .py suffix for the module name
+    project_tree = source_to_project_tree((source_file_name).split('.')[0], code_text)
+    project_trees.append(project_tree)
+    add_logs(project_tree, log_file_path)
 
-add_logs(project_tree, log_file_path)
+run_tests([t.root_node for t in project_trees], source_files, project_path, log_file_path)
 
-run_tests(project_tree.root_node, args.source_file, project_path, log_file_path)
+for tr in project_trees:
+    populate_project_tree(tr, log_file_path)
+    prune_project_tree(tr)
 
-populate_project_tree(project_tree, log_file_path)
-
-prune_project_tree(project_tree)
 
 # TODO: visualize the project_tree

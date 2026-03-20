@@ -10,7 +10,7 @@ from ast import AST
 from .ast_utils import from_ast
 from .project_tree import Module
 
-def run_tests(injected_ast: AST, source_file_name: str, project_path: str, log_file_path: str):
+def run_tests(injected_asts: list[AST], source_names: list[str], project_path: str, log_file_path: str):
     temp_dir = tempfile.TemporaryDirectory()
     temp_dir_path = temp_dir.name
 
@@ -18,10 +18,11 @@ def run_tests(injected_ast: AST, source_file_name: str, project_path: str, log_f
     shutil.copytree(project_path, temp_dir_path, dirs_exist_ok=True)
 
     # overwrite only the sources under test in the project
-    modified_source_code = from_ast(injected_ast)
-    source_path = os.path.join(temp_dir_path, source_file_name)
-    with open(source_path, "w") as f:
-        f.write(modified_source_code)
+    for index, tree in enumerate(injected_asts):
+        modified_source_code = from_ast(tree)
+        source_path = os.path.join(temp_dir_path, source_names[index])
+        with open(source_path, "w") as f:
+            f.write(modified_source_code)
 
     # make the log dir if it doesn't exist
     os.makedirs(os.path.dirname(log_file_path), exist_ok=True)

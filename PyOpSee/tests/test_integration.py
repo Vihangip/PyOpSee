@@ -41,7 +41,7 @@ def test_logs_branch_not_hit():
     (demo_project_dir / test_file_name).write_text(test_code)
 
     # run the tests against the injected source code to create CSV
-    test_runner.run_tests(modified_ast, source_file_name, demo_project_dir, log_path)
+    test_runner.run_tests([modified_ast], [source_file_name], demo_project_dir, log_path)
 
     assert log_path.exists()
     rows = [line.strip() for line in log_path.read_text().splitlines() if line.strip()]
