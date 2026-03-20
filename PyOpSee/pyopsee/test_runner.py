@@ -14,12 +14,10 @@ def run_tests(injected_ast: AST, source_file_name: str, project_path: str, log_f
     temp_dir = tempfile.TemporaryDirectory()
     temp_dir_path = temp_dir.name
 
-    # copy test file into temp to allow for running
-    # test_path = os.path.join(project_path, test_file_name)
-    # shutil.copy(test_path, os.path.join(temp_dir_path, test_file_name))
+    # copy project into temp to allow for running
     shutil.copytree(project_path, temp_dir_path, dirs_exist_ok=True)
 
-    # write the modified source code to a file in temp to allow for running
+    # overwrite only the sources under test in the project
     modified_source_code = from_ast(injected_ast)
     source_path = os.path.join(temp_dir_path, source_file_name)
     with open(source_path, "w") as f:
