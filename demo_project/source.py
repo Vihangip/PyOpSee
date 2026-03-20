@@ -1,21 +1,19 @@
+from constants import EXACT, HIGH, LOW, WIN, SECOND, LOSS
+from utils import build_guess_sequence, normalize_limit, points_for_result
+
 def classify_guess(target: int, guess: int) -> str:
     if guess == target:
-        return "exact"
+        return EXACT
     if guess < target:
-        return "low"
-    return "high"
+        return LOW
+    return HIGH
 
 
 def score_guesses(target: int, guesses: list[int]) -> int:
     points = 0
     for guess in guesses:
         result = classify_guess(target, guess)
-        if result == "exact":
-            points += 5
-        elif result == "low":
-            points += 1
-        else:
-            points += 0
+        points += points_for_result(result)
     return points
 
 
@@ -26,27 +24,28 @@ def build_feedback(target: int, guesses: list[int]) -> str:
 
     for guess in guesses:
         result = classify_guess(target, guess)
-        if result == "exact":
+        if result == EXACT:
             exact_count += 1
-        elif result == "low":
+        elif result == LOW:
             low_count += 1
         else:
             high_count += 1
 
     if exact_count > 0:
-        return "Winner winner chicken dinner!"
+        return WIN
     if low_count > high_count:
-        return "Close but no cigar"
-    return "Nice job!"
+        return SECOND
+    return LOSS
 
 
 def foo(bar: int):
-    guesses = []
-    current = 1
-    while current <= bar:
-        guesses.append(current)
-        current += 1
+    limit = normalize_limit(bar)
+    guesses = build_guess_sequence(limit)
 
     if len(guesses) == 0:
-        return "Nice job!"
-    return build_feedback(2, guesses)
+        return LOSS
+    feedback = build_feedback(2, guesses)
+
+    if limit >= 8 and feedback == SECOND:
+        return LOSS
+    return feedback

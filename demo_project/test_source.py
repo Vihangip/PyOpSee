@@ -1,13 +1,14 @@
 from source import build_feedback, classify_guess, foo, score_guesses
+from constants import EXACT, HIGH, LOW, WIN, SECOND, LOSS
 
 
 def test_classify_guess_exact():
-    assert classify_guess(3, 3) == "exact"
+    assert classify_guess(3, 3) == EXACT
 
 
 def test_classify_guess_low_and_high():
-    assert classify_guess(4, 2) == "low"
-    assert classify_guess(4, 6) == "high"
+    assert classify_guess(4, 2) == LOW
+    assert classify_guess(4, 6) == HIGH
 
 
 def test_score_guesses_mixed_results():
@@ -17,26 +18,26 @@ def test_score_guesses_mixed_results():
 
 def test_build_feedback_winner_path():
     guesses = [1, 2, 3]
-    assert build_feedback(2, guesses) == "Winner winner chicken dinner!"
+    assert build_feedback(2, guesses) == WIN
 
 
 def test_build_feedback_close_path():
     guesses = [1, 1, 1, 3]
-    assert build_feedback(2, guesses) == "Close but no cigar"
+    assert build_feedback(2, guesses) == SECOND
 
 
 def test_build_feedback_nice_job_path():
     guesses = [3, 4, 5]
-    assert build_feedback(2, guesses) == "Nice job!"
+    assert build_feedback(2, guesses) == LOSS
 
 
 def test_foo_small_value():
-    assert foo(1) == "Close but no cigar"
+    assert foo(1) == SECOND
 
 
 def test_foo_hits_winner_when_two_included():
-    assert foo(2) == "Winner winner chicken dinner!"
+    assert foo(2) == WIN
 
 
 def test_foo_zero_value():
-    assert foo(0) == "Nice job!"
+    assert foo(0) == LOSS
