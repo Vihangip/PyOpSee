@@ -30,19 +30,19 @@ def visualize(module: Module, test_names: list, src_file_path: str):
     with open(coverage_html_file_path, "w+") as f:
         f.write(coverage_template)
 
-    webbrowser.open_new_tab(url)
-    # TODO determine if we want to print something to user or store coverage html in different spot?
+    webbrowser.open_new_tab(url) # TODO determine if we want to print something to user or store coverage html in different spot?
     return
 
-def _setup():
+def main():
+    src_file_path = Path("../demo_project/source.py") # TODO this will be passed in from Daven's code (update once his PR is merged)
     tests = ["fake::fake_class::fake_test"]
     
     module = Module(
         name="sample",
         functions=[
-            Function(name="helper", branches=[
+            Function(name="foo", branches=[
                 Branch(branch_id="01",
-                       hit_test_names=["fake::fake_class::fake_test"], # TODO confirm how the test name will be passed through - Daven's PR should have this
+                       hit_test_names=["fake::fake_class::fake_test"],
                        branch_body=[Pass()],
                        is_implicit_else=False,
                        line_to_annotate=1,)],
@@ -58,12 +58,8 @@ def _setup():
         ],
         root_node=Pass(),
     )
-    return module, tests
 
-def main():
-    file_path = Path("../demo_project/source.py") # TODO this will be passed in from Daven's code (update once his PR is merged)
-    module, tests = _setup()
-    visualize(module, tests, str(file_path))
+    visualize(module, tests, str(src_file_path))
 
 if __name__ == "__main__":
     main()
