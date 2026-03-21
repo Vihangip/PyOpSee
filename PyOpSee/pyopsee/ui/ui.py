@@ -16,7 +16,7 @@ def visualize(module: Module, test_names: list, src_file_path: str):
     parent_dir = os.path.dirname(os.path.abspath(__file__))
     with open(f"{parent_dir}/coverage_template.html", "r") as f:
         coverage_template = f.read()
-    
+
     coverage_template = coverage_template.replace("{PY_CODE_DATA}", json.dumps(parsed_py_code))
     coverage_template = coverage_template.replace("{TESTS_META_DATA}", json.dumps([test.to_dict() for test in parsed_tests]))
     coverage_template = coverage_template.replace("{TEST_COVERAGE_META_DATA}", json.dumps(parsed_tree_dict.get("test_coverage")))

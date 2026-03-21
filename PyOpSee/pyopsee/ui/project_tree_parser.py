@@ -2,7 +2,7 @@ from dataclasses import asdict, dataclass, field
 import json
 from pyopsee.project_tree import Module, Function
 
-TOP_LEVEL_CLASS_NAME = "Top-Level-Functions"
+TOP_LEVEL_CLASS_NAME = "Top Level Functions"
 
 @dataclass
 class ParsedClass:

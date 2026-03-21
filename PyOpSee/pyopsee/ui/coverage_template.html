@@ -277,7 +277,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:13p
 <script>
 
 // ═══════════════════════════════════════════════════════════════
-//  SAMPLE EMBEDDED DATA
+// EMBEDDED DATA
 // ═══════════════════════════════════════════════════════════════
 
 const TESTS_META = {TESTS_META_DATA}
@@ -303,20 +303,23 @@ function mergeModules(selectedTestIds) {
     
     for (const [className, classCov] of Object.entries(testCov)) {
       if (!classUnion[className]) classUnion[className] = new Set();
-      
-      for (const [funcName, funcCov] of Object.entries(classCov)) {
-        if (funcName === 'all_branches_hit_ids') {
+      for (const [funcKey, funcCov] of Object.entries(classCov)) {
+        if (funcKey === 'all_branches_hit_ids') {
           for (const branchId of (funcCov || [])) {
             classUnion[className].add(branchId);
           }
           continue;
         }
-        
-        const funcKey = `${className}.${funcName}`;
-        if (!funcUnion[funcKey]) funcUnion[funcKey] = new Set();
-        
-        for (const branchId of (funcCov.branch_hit_ids || [])) {
-          funcUnion[funcKey].add(branchId);
+        if (funcKey === 'functions') { // should always be the case (function is the other key)
+          const functionsObj = funcCov.function || funcCov;
+          for (const [funcName, branchIds] of Object.entries(functionsObj)) {
+            const fullFuncKey = `${className}.${funcName}`;
+            if (!funcUnion[fullFuncKey]) funcUnion[fullFuncKey] = new Set();
+            for (const branchId of (branchIds || [])) {
+              funcUnion[fullFuncKey].add(branchId);
+            }
+          }
+          continue;
         }
       }
     }
@@ -324,7 +327,7 @@ function mergeModules(selectedTestIds) {
 
   // Build class-level data with sizes and coverage
   const classes = Object.entries(CLASSES_META).map(([className, meta]) => { // TODO: add toggle between branches and lines for coverage
-    const branches = meta.branches;
+    const branches = meta.num_branches;
     const coveredBranches = classUnion[className]?.size || 0;
     const coverage = branches > 0 ? (coveredBranches / branches) * 100 : 0;
     
@@ -336,7 +339,7 @@ function mergeModules(selectedTestIds) {
       const funcName = funcKey.substring(className.length + 1);
       const branchSet = funcUnion[funcKey] || new Set();
       
-      const funcBranches = funcMeta.branches;
+      const funcBranches = funcMeta.num_branches;
       const funcCovered = branchSet.size;
       const funcCoverage = funcBranches > 0 ? (funcCovered / funcBranches) * 100 : 0;
       
@@ -412,7 +415,7 @@ function buildSidebar() {
       }
       // Count total branches from CLASSES_META
       for (const meta of Object.values(CLASSES_META)) {
-        totalBranches += meta.branches;
+        totalBranches += meta.num_branches;
       }
       // End manually added code block
       const item = document.createElement('div');
@@ -513,6 +516,8 @@ function cellFill(p, has) {
 }
 
 function updateHeader(modules) {
+  console.log("modules")
+  console.log(modules)
   const tb = modules.reduce((s,m)=>s+m.branches, 0);
   const tbc= modules.reduce((s,m)=>s+m.b_covered,0);
   const coverage = tb>0 ? tbc/tb*100 : 0;
