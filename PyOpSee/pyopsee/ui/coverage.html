@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Coverage Report</title>
+<title>PyOpSee Report</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;800&display=swap');
@@ -16,7 +16,7 @@
   --bdr:    #1d2130;
   --bdr2:   #272e40;
   --txt:    #b0baca;
-  --muted:  #49566e;
+  --muted:  #b0baca;
   --bright: #e2e8f4;
   --green:  #3ecf8e;
   --amber:  #f5a623;
@@ -114,7 +114,6 @@ header{display:flex;align-items:center;justify-content:space-between;padding:13p
 .sb-item.selected .sb-check-tick{display:block}
 
 .sb-item-name{font-size:10px;color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:color .12s}
-.sb-item-bar{width:28px;height:3px;background:var(--bdr2);border-radius:2px;overflow:hidden;flex-shrink:0}
 .sb-item-fill{height:100%;border-radius:2px}
 
 .sb-footer{
@@ -139,7 +138,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:13p
 #leg .li{display:flex;align-items:center;gap:5px}
 #leg .sw{width:9px;height:9px;border-radius:2px;flex-shrink:0}
 .leg-div{width:1px;height:12px;background:var(--bdr2);margin:0 2px}
-.leg-note{margin-left:auto;color:var(--bdr2);font-size:9px}
+.leg-note{margin-left:auto;color:var(--txt);font-size:9px}
 
 /* ── Empty state ── */
 #empty{
@@ -154,7 +153,6 @@ header{display:flex;align-items:center;justify-content:space-between;padding:13p
 #wrap{flex:1;padding:14px 22px 18px;overflow:hidden;position:relative;min-height:0}
 #chart{display:block}
 .node rect{stroke:var(--bg);stroke-width:1.5;cursor:pointer;transition:filter .13s}
-.node rect:hover{filter:brightness(1.32)}
 .node text{pointer-events:none;fill:rgba(255,255,255,.85);font-family:var(--font)}
 .nlbl{font-size:10px;font-weight:500}
 .npct{font-size:9px}
@@ -168,7 +166,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:13p
 .tt-fn{font-size:12px;font-weight:600;color:var(--bright);word-break:break-all}
 .tt-path{font-size:9px;color:var(--muted);margin-top:2px}
 .tt-badge{flex-shrink:0;font-size:13px;font-weight:700;padding:3px 10px;border-radius:5px}
-.tt-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--bdr);border-bottom:1px solid var(--bdr)}
+.tt-grid{background:var(--bdr);border-bottom:1px solid var(--bdr)}
 .tt-cell{background:var(--surf);padding:8px 14px}
 .tt-cl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
 .tt-cv{font-size:12px;font-weight:700}
@@ -177,7 +175,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:13p
 .tt-br{display:flex;align-items:center;gap:8px;font-size:9px}
 .tt-bl{width:52px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;flex-shrink:0}
 .tt-bt{flex:1;height:3px;background:var(--bdr2);border-radius:2px;overflow:hidden}
-.tt-bf{height:100%;border-radius:2px}
+.tt-bf{display:block;height:100%;border-radius:2px}
 .tt-bn{width:36px;text-align:right;color:var(--txt);font-weight:600;font-size:9px}
 .tt-hint{padding:7px 14px;font-size:9px;color:var(--muted);border-top:1px solid var(--bdr)}
 
@@ -188,7 +186,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:13p
 .det-fn{font-size:12px;font-weight:600;color:var(--bright);word-break:break-all;line-height:1.4}
 .det-sig{font-size:9px;color:var(--muted);margin-top:3px;font-style:italic}
 .det-badge{flex-shrink:0;font-size:13px;font-weight:700;padding:3px 10px;border-radius:5px}
-.det-stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--bdr);border-bottom:1px solid var(--bdr);flex-shrink:0}
+.det-stats{background:var(--bdr);border-bottom:1px solid var(--bdr);flex-shrink:0}
 .det-cell{background:var(--surf);padding:7px 14px}
 .det-cl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
 .det-cv{font-size:11px;font-weight:700}
@@ -224,7 +222,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:13p
 <body>
 
 <header>
-  <div class="logo"><h1>coverage</h1><span class="tag">branch · line</span></div>
+  <div class="logo"><h1>PyOpSee</h1><span class="tag">branch coverage</span></div>
   <div class="hstats" id="hstats"></div>
 </header>
 
@@ -234,7 +232,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:13p
   <div id="sidebar">
     <div class="sb-head">
       <div class="sb-title">Tests</div>
-      <input class="sb-search" id="sb-search" type="text" placeholder="filter tests…" autocomplete="off">
+      <input class="sb-search" id="sb-search" type="text" placeholder="Search tests…" autocomplete="off">
     </div>
     <div class="sb-actions">
       <button class="sb-btn" id="btn-none">None</button>
@@ -249,15 +247,23 @@ header{display:flex;align-items:center;justify-content:space-between;padding:13p
   <div id="main">
     <div id="bc"></div>
     <div id="leg">
-      <div class="li"><span class="sw" style="background:var(--green)"></span>≥ 80%</div>
-      <div class="li"><span class="sw" style="background:var(--amber)"></span>40–79%</div>
-      <div class="li"><span class="sw" style="background:var(--red)"></span>&lt; 40%</div>
-      <div class="li"><span class="sw" style="background:#1a1e2c"></span>untested</div>
-      <span class="leg-div"></span>
-      <div class="li"><span class="sw" style="background:rgba(62,207,142,.18);outline:1px solid var(--green)"></span>line hit</div>
+      <span>Square Color Legend:</span>
+      <div class="li"><span class="sw" style="background:#046836"></span>90–100%</div>
+      <div class="li"><span class="sw" style="background:#009247"></span>80–90%</div>
+      <div class="li"><span class="sw" style="background:#3ab54a"></span>70–80%</div>
+      <div class="li"><span class="sw" style="background:#8dc641"></span>60–70%</div>
+      <div class="li"><span class="sw" style="background:#dae026"></span>50–60%</div>
+      <div class="li"><span class="sw" style="background:#faed22"></span>40–50%</div>
+      <div class="li"><span class="sw" style="background:#fbb039"></span>30–40%</div>
+      <div class="li"><span class="sw" style="background:#f7941f"></span>20–30%</div>
+      <div class="li"><span class="sw" style="background:#f15927"></span>10–20%</div>
+      <div class="li"><span class="sw" style="background:#ed2027"></span>0–10%</div>
+    </div>
+    <div id="leg">
+      <span>Line Color Legend:</span>
+      <div class="li"><span class="sw" style="background:rgba(62,207,142,.18);outline:1px solid var(--green)"></span>hit</div>
       <div class="li"><span class="sw" style="background:rgba(241,101,101,.18);outline:1px solid var(--red)"></span>miss</div>
-      <div class="li"><span class="sw" style="background:rgba(245,166,35,.18);outline:1px solid var(--amber)"></span>partial branch</div>
-      <span class="leg-note" id="view-hint">select tests and click Apply</span>
+      <div class="li"><span class="sw" style="background:rgba(245,166,35,.18);outline:1px solid var(--amber)"></span>implicit else missed</div>
     </div>
     <div id="empty" class="show">
       <div class="em-icon">◫</div>
@@ -265,7 +271,6 @@ header{display:flex;align-items:center;justify-content:space-between;padding:13p
     </div>
     <div id="wrap" style="display:none">
       <svg id="chart"></svg>
-      <div class="hint"><span><kbd>click</kbd> drill in</span><span><kbd>click bg</kbd> back up</span></div>
     </div>
   </div>
 
@@ -546,8 +551,7 @@ function buildSidebar() {
       const squareColor = percentage >= 80 ? '#3ecf8e' : percentage >= 40 ? '#f5a623' : '#f16565';
       item.innerHTML = `
         <span class="sb-check"><span class="sb-check-tick">✓</span></span>
-        <span class="sb-item-name" title="${t.name}">${t.name}</span>
-        <span class="sb-item-bar"><span class="sb-item-fill" style="width:${percentage}%;background:${squareColor}"></span></span>`;
+        <span class="sb-item-name" title="${t.name}">${t.name}</span></span>`;
       item.onclick = () => togglePending(t.id, item);
       items.appendChild(item);
     }
@@ -625,9 +629,16 @@ const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>
 
 function covColor(p, has) {
   if (!has) return '#222840';
-  if (p >= 80) return '#3ecf8e';
-  if (p >= 40) return '#f5a623';
-  return '#f16565';
+  if (p >= 90) return '#046836';
+  if (p >= 80) return '#009247';
+  if (p >= 70) return '#3ab54a';
+  if (p >= 60) return '#8dc641';
+  if (p >= 50) return '#dae026';
+  if (p >= 40) return '#faed22';
+  if (p >= 30) return '#fbb039';
+  if (p >= 20) return '#f7941f';
+  if (p >= 10) return '#f15927';
+  return '#ed2027';
 }
 function cellFill(p, has) {
   if (!has) return '#111420';
@@ -660,7 +671,7 @@ function updateHeader(modules) {
 const svg   = d3.select('#chart');
 const ttEl  = document.getElementById('tt');
 const detEl = document.getElementById('detail');
-let W, H, view='modules', currentModule=null, currentModules=[];
+let W, H, view='modules', currentModule=null, currentModules=[], detailPinned=false;
 
 function resize() {
   // Measure from #main (always visible) rather than #wrap (starts hidden)
@@ -701,10 +712,7 @@ function updateBC() {
   if(view==='functions'&&currentModule){
     const sep=document.createElement('span');sep.className='csep';sep.textContent='/';el.appendChild(sep);
     const mod=document.createElement('span');mod.className='crumb active';mod.textContent=currentModule.name;el.appendChild(mod);
-    hint.textContent='hover a function · click background to go back';
-  } else {
-    hint.textContent=`${active.size} test${active.size!==1?'s':''} selected · click a module to drill in`;
-  }
+  } 
 }
 
 // ── Module tooltip ────────────────────────────────────────────
@@ -835,7 +843,7 @@ function addLabels(g, nameFn, pctFn, colorFn) {
     const name=nameFn(d), pct=pctFn(d), col=colorFn(d);
     if(h>38){
       sel.append('text').attr('class','nlbl').attr('x',w/2).attr('y',h/2-7).attr('text-anchor','middle').style('font-size',Math.min(11,w/8)+'px').text(trunc(name,Math.floor(w/7)));
-      sel.append('text').attr('class','npct').attr('x',w/2).attr('y',h/2+7).attr('text-anchor','middle').style('fill',col).text(pct);
+      sel.append('text').attr('class','npct').attr('x',w/2).attr('y',h/2+7).attr('text-anchor','middle').text(pct);
     } else if(h>15&&w>50){
       sel.append('text').attr('class','nlbl').attr('x',5).attr('y',h/2).style('font-size','9px').text(trunc(name,Math.floor(w/6)));
     }
@@ -866,21 +874,40 @@ function renderModules(modules) {
 function renderFunctions(mod) {
   view='functions'; currentModule=mod; updateBC();
   detEl.classList.remove('show');
+  detailPinned = false;  
   const leaves=treemapLayout(mod.functions, 'size');
   const g=drawCells(leaves, d=>d.data.name,
     d=>cellFill(d.data.coverage,d.data.branches>0),
     (ev,d)=>{ 
+      if (detailPinned) return;
       detEl.innerHTML=functionDetail(d.data);
       updateLineStatus(d.data, detEl);
       currentModule._lastHoveredFunc = d.data;
       detEl.classList.add('show'); 
       positionEl(detEl,ev,420); 
     },
-    ()=>detEl.classList.remove('show'),
-    null
+    ()=>{  
+      if (!detailPinned) {
+        detEl.classList.remove('show');
+      }
+    },
+    (ev,d)=>{  
+      ev.stopPropagation();
+      if (!detailPinned) {
+        detEl.innerHTML=functionDetail(d.data);
+        updateLineStatus(d.data, detEl);
+        currentModule._lastHoveredFunc = d.data;
+        detEl.classList.add('show');
+        positionEl(detEl,ev,420);
+        detailPinned = true;
+      } else {
+        detEl.classList.remove('show');
+        detailPinned = false;
+      }
+    }
   );
   addLabels(g, d=>d.data.name, d=>pc(d.data.coverage), d=>covColor(d.data.coverage,d.data.branches>0));
-  svg.on('click',()=>{ detEl.classList.remove('show'); view='modules'; currentModule=null; renderModules(currentModules); });
+  svg.on('click',()=>{ view='modules'; currentModule=null; detEl.classList.remove('show'); detailPinned=false; renderModules(currentModules); });
 }
 
 // ═══════════════════════════════════════════════════════════════
