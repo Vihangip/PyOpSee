@@ -1,4 +1,5 @@
 import ast
+import uuid
 import json
 from ast import AST, NodeVisitor, Pass, If
 from dataclasses import dataclass, asdict
@@ -8,7 +9,7 @@ from typing import TypedDict, Optional
 @dataclass
 class Branch:
     # a unique identifier for this Branch
-    branch_id: int
+    branch_id: str
     # A set of the names of all tests that cover this branch
     hit_test_names: set[str]
     # `body`/`orelse` branch to which logging should be prepended
@@ -71,6 +72,10 @@ def source_to_project_tree(module_name: str, source_code: str) -> Module:
     return visitor.module
 
 
+def get_branch_id() -> str:
+    return str(uuid.uuid4())
+
+
 class ProjectTreeVisitor(NodeVisitor):
     # stack frame for visitor
     Frame = TypedDict('Frame',
@@ -86,12 +91,6 @@ class ProjectTreeVisitor(NodeVisitor):
         # pseudo argument stack for the Visitor
         # INVARIANT: len(stack) is the same when entering/exiting a visitor fn
         self.stack: list[ProjectTreeVisitor.Frame] = []
-        # unique branch IDs
-        self.branch_id: int = -1
-
-    def get_branch_id(self) -> int:
-        self.branch_id += 1
-        return self.branch_id
 
     # given an if AST node, scan through the code to find the line
     # number of the "else" label (the ast module doesn't expose this)
@@ -157,7 +156,7 @@ class ProjectTreeVisitor(NodeVisitor):
 
             # "if" branch
             branches.append(
-                Branch(branch_id=self.get_branch_id(),
+                Branch(branch_id=get_branch_id(),
                        hit_test_names=set(),
                        is_implicit_else=False,
                        branch_body=node.body,
@@ -172,7 +171,7 @@ class ProjectTreeVisitor(NodeVisitor):
             # implicit else
             if len(node.orelse) == 0:
                 branches.append(
-                    Branch(branch_id=self.get_branch_id(),
+                    Branch(branch_id=get_branch_id(),
                            hit_test_names=set(),
                            is_implicit_else=True,
                            branch_body=node.orelse,
@@ -182,7 +181,7 @@ class ProjectTreeVisitor(NodeVisitor):
             # (since elif is parsed as else + if, creating a Branch here is redundant)
             elif not is_elif:
                 branches.append(
-                    Branch(branch_id=self.get_branch_id(),
+                    Branch(branch_id=get_branch_id(),
                            hit_test_names=set(),
                            is_implicit_else=False,
                            branch_body=node.orelse,
@@ -203,7 +202,7 @@ class ProjectTreeVisitor(NodeVisitor):
     def visit_loop(self, node):
         if self.stack[-1]['function'] is not None:
             self.stack[-1]['function'].branches.append(
-                Branch(branch_id=self.get_branch_id(),
+                Branch(branch_id=get_branch_id(),
                        hit_test_names=set(),
                        is_implicit_else=False,
                        branch_body=node.body,
