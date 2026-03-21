@@ -14,7 +14,7 @@ def visualize(module: Module, test_names: list, src_file_path: str):
     parsed_tree_dict = parsed_tree.to_dict()
 
     parent_dir = os.path.dirname(os.path.abspath(__file__))
-    with open(f"{parent_dir}/coverage_template.html", "r") as f: # TODO let this be better read in (better path)
+    with open(f"{parent_dir}/coverage_template.html", "r") as f:
         coverage_template = f.read()
     
     coverage_template = coverage_template.replace("{PY_CODE_DATA}", json.dumps(parsed_py_code))
@@ -61,7 +61,7 @@ def _setup():
     return module, tests
 
 def main():
-    file_path = Path("../demo_project/source.py") # TODO this will be passed in from Daven's code
+    file_path = Path("../demo_project/source.py") # TODO this will be passed in from Daven's code (update once his PR is merged)
     module, tests = _setup()
     visualize(module, tests, str(file_path))
 
