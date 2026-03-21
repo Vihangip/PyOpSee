@@ -311,8 +311,7 @@ function mergeModules(selectedTestIds) {
           continue;
         }
         if (funcKey === 'functions') { // should always be the case (function is the other key)
-          const functionsObj = funcCov.function || funcCov;
-          for (const [funcName, branchIds] of Object.entries(functionsObj)) {
+          for (const [funcName, branchIds] of Object.entries(funcCov)) {
             const fullFuncKey = `${className}.${funcName}`;
             if (!funcUnion[fullFuncKey]) funcUnion[fullFuncKey] = new Set();
             for (const branchId of (branchIds || [])) {
@@ -516,8 +515,6 @@ function cellFill(p, has) {
 }
 
 function updateHeader(modules) {
-  console.log("modules")
-  console.log(modules)
   const tb = modules.reduce((s,m)=>s+m.branches, 0);
   const tbc= modules.reduce((s,m)=>s+m.b_covered,0);
   const coverage = tb>0 ? tbc/tb*100 : 0;
