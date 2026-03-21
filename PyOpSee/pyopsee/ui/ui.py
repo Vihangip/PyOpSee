@@ -35,24 +35,34 @@ def visualize(module: Module, test_names: list, src_file_path: str):
 
 def main():
     src_file_path = Path("../demo_project/source.py") # TODO this will be passed in from Daven's code (update once his PR is merged)
-    tests = ["fake::fake_class::fake_test"]
+    tests = ["test_source::test_foo_one::test_foo_one", "test_source::test_foo_two::test_foo_two"]
     
     module = Module(
         name="sample",
         functions=[
             Function(name="foo", branches=[
-                Branch(branch_id="01",
-                       hit_test_names=["fake::fake_class::fake_test"],
-                       branch_body=[Pass()],
-                       is_implicit_else=False,
-                       line_to_annotate=1,)],
-                lineno=1, end_lineno=2),
+                Branch(branch_id="0",
+                    hit_test_names=["test_source::test_foo_one::test_foo_one"],
+                    branch_body=[Pass()],
+                    is_implicit_else=False,
+                    line_to_annotate=2),
+                Branch(branch_id="1",
+                    hit_test_names=["test_source::test_foo_two::test_foo_two"],
+                    branch_body=[Pass()],
+                    is_implicit_else=False,
+                    line_to_annotate=4),
+                Branch(branch_id="2",
+                    hit_test_names=[],
+                    branch_body=[Pass()],
+                    is_implicit_else=True,
+                    line_to_annotate=4)],
+                lineno=1, end_lineno=7),
         ],
         classes=[
             Class(
-                name="MyClass",
+                name="FakeClass",
                 methods=[
-                    Function(name="method", branches=[], lineno=5, end_lineno=6),
+                    Function(name="method", branches=[], lineno=1, end_lineno=2),
                 ],
             )
         ],
