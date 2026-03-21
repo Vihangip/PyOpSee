@@ -24,7 +24,7 @@ def setup():
         functions=[
             Function(name="helper", branches=[
                 Branch(branch_id="01",
-                       hit_test_names=["fake::fake_class::fake_test"], # TODO confirm how the test name will be passed through? This would not work for association, may need to parse to ID?
+                       hit_test_names=["fake::fake_class::fake_test"], # TODO confirm how the test name will be passed through - Daven's PR should have this
                        branch_body=[Pass()],
                        is_implicit_else=False,
                        line_to_annotate=1,)],
@@ -48,8 +48,8 @@ def main():
     parsed_py_code = SourceFileParser.parse_file(str(file_path), module)
     parsed_tests, parsed_tree = parse_project_tree(module, tests)
     parsed_tree_dict = parsed_tree.to_dict()
-    print(parsed_tree_dict.keys())
     print(parsed_tree_dict)
+    print(parsed_tests)
 
     with open("pyopsee/ui/coverage_template.html", "r") as f:
         coverage_template = f.read()

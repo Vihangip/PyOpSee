@@ -41,19 +41,24 @@ class ParsedTreeCoverage:
         return asdict(self)
 
 def parse_project_tree(project_tree: Module, test_names: list) -> tuple[list[ParsedTest], ParsedTreeCoverage]:
-    tests = _parse_test_data(test_names)
-    parsed_tree_coverage = _parse_test_coverage_data(project_tree)
+    tests, test_name_to_id = _parse_test_data(test_names)
+    parsed_tree_coverage = _parse_test_coverage_data(project_tree, test_name_to_id)
     return tests, parsed_tree_coverage
 
-def _parse_test_data(test_names: list) -> dict:
-    return [
-        ParsedTest(test_id, func_name, class_name)
-        for test_id, (_, class_name, func_name) in enumerate(
-            t.split("::") for t in test_names
-        )
-    ]
+def _parse_test_data(test_names: list) -> tuple[list, dict[str, str]]:
+    test_data = list()
+    test_name_to_id = dict()
+    test_id = 0
+    for test_name in test_names:
+        (_, class_name, func_name) = test_name.split("::")
+        str_test_id = str(test_id)
+        test_data.append(ParsedTest(str_test_id, func_name, class_name))
+        test_name_to_id[test_name] = str_test_id
+        test_id += 1
+    
+    return test_data, test_name_to_id
 
-def _parse_function_coverage(class_name, function: Function, parsed_tree_coverage: ParsedTreeCoverage):
+def _parse_function_coverage(class_name, function: Function, parsed_tree_coverage: ParsedTreeCoverage, test_name_to_id: dict):
     function_name = function.name
     function_key = f"{class_name}.{function.name}"
     function_lines = function.end_lineno-function.lineno + 1
@@ -70,30 +75,31 @@ def _parse_function_coverage(class_name, function: Function, parsed_tree_coverag
         parsed_tree_coverage.id_to_line.setdefault(branch_id, branch.line_to_annotate)
         branch_ids.append(branch_id)
 
-        for test in branch.hit_test_names: # TODO determine contents of hit test names -> will need to map to ID from this?
-            test_to_branch_ids.setdefault(test, list()).append(branch_id)
+        for test_name in branch.hit_test_names:
+            test_id = test_name_to_id[test_name]
+            test_to_branch_ids.setdefault(test_id, list()).append(branch_id)
 
     test_coverage = parsed_tree_coverage.test_coverage
-    for test, hit_branch_ids in test_to_branch_ids.items():
-        test_coverage.setdefault(test, dict())
-        test_coverage[test].setdefault(class_name, ClassCoverage())
+    for test_id, hit_branch_ids in test_to_branch_ids.items():
+        test_coverage.setdefault(test_id, dict())
+        test_coverage[test_id].setdefault(class_name, ClassCoverage())
         
-        class_coverage = test_coverage[test][class_name]
+        class_coverage = test_coverage[test_id][class_name]
         class_coverage.all_branch_hit_ids.extend(hit_branch_ids)
         class_coverage.functions.setdefault(function_name, list())
         class_coverage.functions[function_name].extend(hit_branch_ids)
     
-def _parse_test_coverage_data(project_tree: Module) -> ParsedTreeCoverage:
+def _parse_test_coverage_data(project_tree: Module, test_name_to_id: dict) -> ParsedTreeCoverage:
     parsed_tree_coverage = ParsedTreeCoverage()
     if project_tree.functions: # there are top level functions
         parsed_tree_coverage.classes[TOP_LEVEL_CLASS_NAME] = ParsedClass(0, 0)
         for function in project_tree.functions:
-            _parse_function_coverage(TOP_LEVEL_CLASS_NAME, function, parsed_tree_coverage)
+            _parse_function_coverage(TOP_LEVEL_CLASS_NAME, function, parsed_tree_coverage, test_name_to_id)
     
     for entry in project_tree.classes:
         class_name = entry.name
         parsed_tree_coverage.classes[class_name] = ParsedClass(0,0)
         for function in entry.methods:
-            _parse_function_coverage(class_name, function, parsed_tree_coverage)
+            _parse_function_coverage(class_name, function, parsed_tree_coverage, test_name_to_id)
 
     return parsed_tree_coverage
