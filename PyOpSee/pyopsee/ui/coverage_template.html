@@ -277,139 +277,15 @@ header{display:flex;align-items:center;justify-content:space-between;padding:13p
 <script>
 
 // ═══════════════════════════════════════════════════════════════
-//  SAMPLE EMBEDDED DATA
+// EMBEDDED DATA
 // ═══════════════════════════════════════════════════════════════
 
-const TESTS_META = [
-  {id: 1, name:"test_valid_credentials",    group:"auth"},
-  {id: 2, name:"test_all_branches",         group:"auth"},
-  {id: 3, name:"test_edge_cases",           group:"utils"},
-];
-
-const CLASSES_META = {
-  "Auth": {
-    "size": 20,
-    "branches": 9,
-  },
-  "Utils" : {
-    "size": 16,
-    "branches": 6,
-  }
-}
-
-const FUNCTIONS_META = {
-  "Auth.validate_credentials": {
-    "size": 12,
-    "branches": 6,
-    "start_line": 1,
-    "end_line": 10
-  },
-  "Auth.generate_token": {
-    "size": 8,
-    "branches": 3,
-    "start_line": 10,
-    "end_line": 15
-  },
-  "Utils.parse_json" : {
-    "size": 10,
-    "branches": 4,
-    "start_line": 17,
-    "end_line": 24
-  },
-  "Utils.format_response" : {
-    "size": 6,
-    "branches": 2,
-    "start_line": 26,
-    "end_line": 30
-  }
-}
-
-const TEST_COVERAGE_META = {
-  1: {
-    "Auth": {
-      "validate_credentials": {
-        branch_hit_ids: ["v1", "v2", "v3", "v5"],
-      },
-      "generate_token": {
-        branch_hit_ids: ["g1", "g2"],
-      },
-      all_branches_hit_ids: ["v1", "v2", "v3", "g1", "g2"] 
-    },
-    "Utils": {
-      "parse_json": {
-        branch_hit_ids: ["p1", "p2"],
-      },
-      all_branches_hit_ids: ["p1", "p2"] 
-    }
-  },
-  2: {
-    "Auth": {
-      "validate_credentials": {
-        branch_hit_ids: ["v1", "v3", "v4", "v5", "v6"],
-      },
-      "generate_token": {
-        branch_hit_ids: ["g1", "g2", "g3"],
-      },
-      all_branches_hit_ids: ["v1", "v3", "v4", "v5", "v6", "g1", "g2", "g3"] 
-    },
-    "Utils": {
-      "parse_json": {
-        branch_hit_ids: ["p1", "p3", "p4"],
-      },
-      all_branches_hit_ids: ["p1", "p3", "p4"] 
-    }
-  },
-  3: {
-    "Auth": {
-      "validate_credentials": {
-        branch_hit_ids: ["v2", "v4"],
-      },
-      all_branches_hit_ids: ["v2", "v4"] 
-    },
-    "Utils": {
-      "parse_json": {
-        branch_hit_ids: ["p1"],
-      },
-      "format_response": {
-        branch_hit_ids: ["f1"],
-      },
-      all_branches_hit_ids: ["p1", "f1"] 
-    }
-  }
-}
-
-const PY_CODE = {
-  1: "def validate_credentials(user, pwd):",
-  2: "    if not user:",
-  3: "        return False",
-  4: "    if not pwd or len(pwd) < 8:",
-  5: "        return False",
-  6: "    if user in BLACKLIST:",
-  7: "        return False",
-  8: "    return hash_password(pwd)",
-  9: "",
-  10: "def generate_token(user_id):",
-  11: "    if not user_id:",
-  12: "        raise ValueError('Missing ID')",
-  13: "    payload = {'user': user_id}",
-  14: "    exp = datetime.now() + timedelta(hours=24)",
-  15: "    return jwt.encode(payload, SECRET)",
-  16: "",
-  17: "def parse_json(data):",
-  18: "    try:",
-  19: "        return json.loads(data)",
-  20: "    except json.JSONDecodeError:",
-  21: "        return None",
-  22: "    except Exception:",
-  23: "        log_error('parse failed')",
-  24: "    return {}"
-}
-
-const ID_TO_LINE_MAP = {
-  "v1": 2, "v2": 4, "v3": 6, "v4": 7, "v5": 8, "v6": 8,
-  "g1": 11, "g2": 13, "g3": 15,
-  "p1": 18, "p2": 20, "p3": 22, "p4": 24
-};
+const TESTS_META = {TESTS_META_DATA}
+const CLASSES_META = {CLASSES_META_DATA}
+const FUNCTIONS_META = {FUNCTIONS_META_DATA}
+const TEST_COVERAGE_META = {TEST_COVERAGE_META_DATA}
+const PY_CODE = {PY_CODE_DATA}
+const ID_TO_LINE_MAP = {ID_TO_LINE_MAP_DATA}
 
 // ═══════════════════════════════════════════════════════════════
 //  MERGE: union per-test coverage using TEST_COVERAGE_META
@@ -427,20 +303,22 @@ function mergeModules(selectedTestIds) {
     
     for (const [className, classCov] of Object.entries(testCov)) {
       if (!classUnion[className]) classUnion[className] = new Set();
-      
-      for (const [funcName, funcCov] of Object.entries(classCov)) {
-        if (funcName === 'all_branches_hit_ids') {
+      for (const [funcKey, funcCov] of Object.entries(classCov)) {
+        if (funcKey === 'all_branch_hit_ids') {
           for (const branchId of (funcCov || [])) {
             classUnion[className].add(branchId);
           }
           continue;
         }
-        
-        const funcKey = `${className}.${funcName}`;
-        if (!funcUnion[funcKey]) funcUnion[funcKey] = new Set();
-        
-        for (const branchId of (funcCov.branch_hit_ids || [])) {
-          funcUnion[funcKey].add(branchId);
+        if (funcKey === 'functions') { // should always be the case (function is the other key)
+          for (const [funcName, branchIds] of Object.entries(funcCov)) {
+            const fullFuncKey = `${className}.${funcName}`;
+            if (!funcUnion[fullFuncKey]) funcUnion[fullFuncKey] = new Set();
+            for (const branchId of (branchIds || [])) {
+              funcUnion[fullFuncKey].add(branchId);
+            }
+          }
+          continue;
         }
       }
     }
@@ -448,7 +326,7 @@ function mergeModules(selectedTestIds) {
 
   // Build class-level data with sizes and coverage
   const classes = Object.entries(CLASSES_META).map(([className, meta]) => { // TODO: add toggle between branches and lines for coverage
-    const branches = meta.branches;
+    const branches = meta.num_branches;
     const coveredBranches = classUnion[className]?.size || 0;
     const coverage = branches > 0 ? (coveredBranches / branches) * 100 : 0;
     
@@ -460,7 +338,7 @@ function mergeModules(selectedTestIds) {
       const funcName = funcKey.substring(className.length + 1);
       const branchSet = funcUnion[funcKey] || new Set();
       
-      const funcBranches = funcMeta.branches;
+      const funcBranches = funcMeta.num_branches;
       const funcCovered = branchSet.size;
       const funcCoverage = funcBranches > 0 ? (funcCovered / funcBranches) * 100 : 0;
       
@@ -536,7 +414,7 @@ function buildSidebar() {
       }
       // Count total branches from CLASSES_META
       for (const meta of Object.values(CLASSES_META)) {
-        totalBranches += meta.branches;
+        totalBranches += meta.num_branches;
       }
       // End manually added code block
       const item = document.createElement('div');
