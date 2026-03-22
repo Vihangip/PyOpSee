@@ -330,7 +330,7 @@ function mergeModules(selectedTestIds) {
   }
 
   // Build class-level data with sizes and coverage
-  const classes = Object.entries(CLASSES_META).map(([className, meta]) => { // TODO: add toggle between branches and lines for coverage
+  const classes = Object.entries(CLASSES_META).map(([className, meta]) => { // TODO: add toggle between branches and lines for sqaure size
     const branches = meta.num_branches;
     const coveredBranches = classUnion[className]?.size || 0;
     const coverage = branches > 0 ? (coveredBranches / branches) * 100 : 0;
@@ -404,32 +404,13 @@ function buildSidebar() {
     const items = document.createElement('div');
     items.className = 'sb-group-items';
 
-    // Begin manually added code block
     for (const t of tests) {
-      // compute this test's own overall branch coverage for mini bar
-      const testCov = TEST_COVERAGE_META[t.id];
-      let covBranches = 0;
-      let totalBranches = 0;
-      if (testCov) {
-        for (const classCov of Object.values(testCov)) {
-          if (classCov.all_branches_hit_ids) {
-            covBranches += classCov.all_branches_hit_ids.length;
-          }
-        }
-      }
-      // Count total branches from CLASSES_META
-      for (const meta of Object.values(CLASSES_META)) {
-        totalBranches += meta.num_branches;
-      }
-      // End manually added code block
       const item = document.createElement('div');
       item.className = 'sb-item';
       item.dataset.id = t.id;
-      const percentage = totalBranches > 0 ? Math.round(covBranches / totalBranches * 100) : 0;
-      const squareColor = percentage >= 80 ? '#3ecf8e' : percentage >= 40 ? '#f5a623' : '#f16565';
       item.innerHTML = `
         <span class="sb-check"><span class="sb-check-tick">✓</span></span>
-        <span class="sb-item-name" title="${t.name}">${t.name}</span></span>`;
+        <span class="sb-item-name" title="${t.name}">${t.name}</span>`;
       item.onclick = () => togglePending(t.id, item);
       items.appendChild(item);
     }
