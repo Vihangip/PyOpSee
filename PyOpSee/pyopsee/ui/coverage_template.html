@@ -1112,11 +1112,12 @@ function buildSidebar() {
 }
 
 function togglePending(id, el) {
-  if (pending.has(id)) {
-    pending.delete(id);
+  const numId = parseInt(id, 10);
+  if (pending.has(numId)) {
+    pending.delete(numId);
     el.classList.remove('selected');
   } else {
-    pending.add(id);
+    pending.add(numId);
     el.classList.add('selected');
   }
   updateSelCount();
@@ -1128,7 +1129,9 @@ function updateSelCount() {
 
 function setSidebarSelection(tests) {
   pending.clear();
-  for (const t of tests) pending.add(t.id);
+  for (const t of tests) {
+    pending.add(parseInt(t.id, 10));
+  }
   document.querySelectorAll('.sb-item').forEach(el => {
     const sel = pending.has(parseInt(el.dataset.id, 10));
     el.classList.toggle('selected', sel);
