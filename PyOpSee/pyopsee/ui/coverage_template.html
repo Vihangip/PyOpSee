@@ -1209,10 +1209,9 @@ const esc = (s) => {
     .replace(/>/g, '&gt;');
 };
 
-function covColor(p, has) {
-  if (!has) return '#222840';
+function covColor(percentage) {
   for (const tier of COLOR_TIERS) {
-    if (p >= tier.threshold) return tier.color;
+    if (percentage >= tier.threshold) return tier.color;
   }
   return COLOR_TIERS[COLOR_TIERS.length - 1].color;
 }
@@ -1224,7 +1223,7 @@ function updateHeader(modules) {
 
   const chips = document.querySelectorAll('.chip');
   const vals = [
-    [`${tbc}/${tb}`, coverage, covColor(coverage, tb > 0)],
+    [`${tbc}/${tb}`, coverage, covColor(coverage)],
   ];
   chips.forEach((chip, i) => {
     if (i < vals.length) {
@@ -1323,7 +1322,7 @@ function updateBC() {
 
 // ── Module tooltip ────────────────────────────────────────────
 function moduleTT(m) {
-  const bc = covColor(m.coverage, m.branches > 0);
+  const bc = covColor(m.coverage);
   const funcCount = m.functions.length;
   const pluralS = funcCount !== 1 ? 's' : '';
   const width = Math.min(100, m.coverage);
@@ -1427,7 +1426,7 @@ function updateLineStatus(func, containerEl) {
 
 // ── Function detail panel ─────────────────────────────────────
 function functionDetail(f) {
-  const bc = covColor(f.coverage, f.branches > 0);
+  const bc = covColor(f.coverage);
   const codeSectionHtml = preRenderFunctionCode(f);
   
   return `
@@ -1543,7 +1542,7 @@ function renderModules(modules) {
   const g = drawCells(
     leaves,
     (d) => d.data.name,
-    (d) => covColor(d.data.coverage, d.data.branches > 0),
+    (d) => covColor(d.data.coverage),
     (ev, d) => {
       ttEl.innerHTML = moduleTT(d.data);
       ttEl.classList.add('show');
@@ -1562,7 +1561,7 @@ function renderModules(modules) {
     g,
     (d) => d.data.name.split('/').pop(),
     (d) => pc(d.data.coverage),
-    (d) => covColor(d.data.coverage, d.data.branches > 0)
+    (d) => covColor(d.data.coverage)
   );
 }
 
@@ -1579,7 +1578,7 @@ function renderFunctions(mod) {
   const g = drawCells(
     leaves,
     (d) => d.data.name,
-    (d) => covColor(d.data.coverage, d.data.branches > 0),
+    (d) => covColor(d.data.coverage),
     (ev, d) => {
       if (detailPinned) {
         return;
@@ -1615,7 +1614,7 @@ function renderFunctions(mod) {
     g,
     (d) => d.data.name,
     (d) => pc(d.data.coverage),
-    (d) => covColor(d.data.coverage, d.data.branches > 0)
+    (d) => covColor(d.data.coverage)
   );
   
   svg.on('click', () => {
