@@ -16,7 +16,7 @@ def visualize(module: Module, test_names: list, src_file_path: str):
     parsed_tree_dict = asdict(parsed_tree)
 
     parent_dir = os.path.dirname(os.path.abspath(__file__))
-    with open(f"{parent_dir}/coverage_template.html", "r") as f:
+    with open(os.path.join(parent_dir, "coverage_template.html"), "r") as f:
         coverage_template = f.read()
 
     coverage_template = coverage_template.replace("{PY_CODE_DATA}", json.dumps(parsed_py_code))
@@ -30,7 +30,7 @@ def visualize(module: Module, test_names: list, src_file_path: str):
     coverage_template = coverage_template.replace("{FUNCTIONS_META_DATA}",
                                                   json.dumps(parsed_tree_dict.get("functions")))
 
-    coverage_html_file_path = os.path.join(f"{REPO_ROOT}/{DEFAULT_DEMO_PROJECT_NAME}", "coverage.html")
+    coverage_html_file_path = os.path.join(REPO_ROOT, DEFAULT_DEMO_PROJECT_NAME, "coverage.html")
     url = 'file://' + coverage_html_file_path
 
     with open(coverage_html_file_path, "w+") as f:

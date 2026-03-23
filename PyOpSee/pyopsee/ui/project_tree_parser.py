@@ -47,8 +47,8 @@ class ClassCoverage:
     all_branch_hit_ids: list of branch ids hit in all functions in class
     functions: dict mapping function name to list of branch ids hit in that function
     """
-    all_branch_hit_ids: list[int] = field(default_factory=list)
-    functions: dict[str, list[int]] = field(default_factory=dict)
+    all_branch_hit_ids: list[str] = field(default_factory=list)
+    functions: dict[str, list[str]] = field(default_factory=dict)
 
 
 @dataclass
