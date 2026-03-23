@@ -1,3 +1,4 @@
+from dataclasses import asdict
 import json
 from pathlib import Path
 import os
@@ -11,20 +12,20 @@ from ..constants import DEFAULT_DEMO_PROJECT_NAME, REPO_ROOT
 def visualize(module: Module, test_names: list, src_file_path: str):
     parsed_py_code = SourceFileParser.parse_file(src_file_path, module)
     parsed_tests, parsed_tree = parse_project_tree(module, test_names)
-    parsed_tree_dict = parsed_tree.to_dict()
+    parsed_tree_dict = asdict(parsed_tree)
 
     parent_dir = os.path.dirname(os.path.abspath(__file__))
     with open(f"{parent_dir}/coverage_template.html", "r") as f:
         coverage_template = f.read()
 
     coverage_template = coverage_template.replace("{PY_CODE_DATA}", json.dumps(parsed_py_code))
-    coverage_template = coverage_template.replace("{TESTS_META_DATA}", json.dumps([test.to_dict() for test in parsed_tests]))
+    coverage_template = coverage_template.replace("{TESTS_META_DATA}", json.dumps([asdict(test) for test in parsed_tests]))
     coverage_template = coverage_template.replace("{TEST_COVERAGE_META_DATA}", json.dumps(parsed_tree_dict.get("test_coverage")))
     coverage_template = coverage_template.replace("{ID_TO_LINE_MAP_DATA}", json.dumps(parsed_tree_dict.get("id_to_line")))
     coverage_template = coverage_template.replace("{CLASSES_META_DATA}", json.dumps(parsed_tree_dict.get("classes")))
     coverage_template = coverage_template.replace("{FUNCTIONS_META_DATA}", json.dumps(parsed_tree_dict.get("functions")))
 
-    coverage_html_file_path = os.path.abspath(os.path.join(f"{REPO_ROOT}/{DEFAULT_DEMO_PROJECT_NAME}", "coverage.html"))
+    coverage_html_file_path = os.path.join(f"{REPO_ROOT}/{DEFAULT_DEMO_PROJECT_NAME}", "coverage.html")
     url = 'file://' + coverage_html_file_path
     
     with open(coverage_html_file_path, "w+") as f:

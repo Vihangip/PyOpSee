@@ -1,16 +1,25 @@
-from dataclasses import asdict, dataclass, field
-import json
+from dataclasses import dataclass, field
 from pyopsee.project_tree import Module, Function
 
 TOP_LEVEL_CLASS_NAME = "Top Level Functions"
 
 @dataclass
 class ParsedClass:
+    ''' 
+    size: number of lines of code in non-trivial class methods
+    num_branches: number of branches in class (in all methods in class)
+    '''
     size: int
     num_branches: int
 
 @dataclass
 class ParsedFunction:
+    ''' 
+    size: number of lines of code in function (end_line - start_line + 1)
+    num_branches: number of branches in function (including implicit else branches)
+    start_line: line number of first line of function definition
+    end_line: line number of last line of function definition
+    '''
     size: int
     num_branches: int
     start_line: int
@@ -18,27 +27,36 @@ class ParsedFunction:
 
 @dataclass
 class ParsedTest:
+    '''
+    id: unique string identifier for test (created using monotonically increasing integer)
+    name: name of test function
+    group: name of test class (or "Top Level Functions" if test is not in a class)
+    '''
     id: int
     name: str
     group: str
 
-    def to_dict(self):
-        return asdict(self)
-
 @dataclass 
 class ClassCoverage:
+    '''
+    all_branch_hit_ids: list of branch ids hit in all functions in class
+    functions: dict mapping function name to list of branch ids hit in that function
+    '''
     all_branch_hit_ids: list[int] = field(default_factory=list)
     functions: dict[str, list[int]] = field(default_factory=dict)
 
 @dataclass
 class ParsedTreeCoverage:
+    '''
+    classes: dict mapping class name to ParsedClass data
+    functions: dict mapping unique function name to ParsedFunction data where unique function name is <class_name>.<function_name>
+    test_coverage: dict mapping test id to dict mapping class name to ClassCoverage data for that test
+    id_to_line: dict mapping branch id to line number to annotate for that branch (useful for UI parsing with implicit else branches)
+    '''
     classes: dict[str, ParsedClass] = field(default_factory=dict)
     functions: dict[str, ParsedFunction] = field(default_factory=dict)
     test_coverage: dict[str, dict[str, ClassCoverage]] = field(default_factory=dict)
     id_to_line: dict[str, int] = field(default_factory=dict)
-
-    def to_dict(self):
-        return asdict(self)
 
 def parse_project_tree(project_tree: Module, test_names: list) -> tuple[list[ParsedTest], ParsedTreeCoverage]:
     tests, test_name_to_id = _parse_test_data(test_names)
@@ -46,6 +64,8 @@ def parse_project_tree(project_tree: Module, test_names: list) -> tuple[list[Par
     return tests, parsed_tree_coverage
 
 def _parse_test_data(test_names: list) -> tuple[list, dict[str, str]]:
+    ''' parse test_names (list of test names in the format "test_source::TestClass::test_method") into ParsedTest objects 
+        and create mapping from test name to test id for TestCoverage parsing.'''
     test_data = list()
     test_name_to_id = dict()
     test_id = 0
@@ -59,6 +79,10 @@ def _parse_test_data(test_names: list) -> tuple[list, dict[str, str]]:
     return test_data, test_name_to_id
 
 def _parse_function_coverage(class_name, function: Function, parsed_tree_coverage: ParsedTreeCoverage, test_name_to_id: dict):
+    ''' parse branch coverage information for the given function, updates parsed_tree_coverage in place by 
+        adding function metadata to the functions dict, aggregating function data to the class dict 
+        and updating branch hit data into the test_coverage dict.
+        also updates the id_to_line mapping for branch annotations (required by UI).'''
     function_name = function.name
     function_key = f"{class_name}.{function.name}"
     function_lines = function.end_lineno-function.lineno + 1
@@ -90,6 +114,8 @@ def _parse_function_coverage(class_name, function: Function, parsed_tree_coverag
         class_coverage.functions[function_name].extend(hit_branch_ids)
     
 def _parse_test_coverage_data(project_tree: Module, test_name_to_id: dict) -> ParsedTreeCoverage:
+    ''' parse all test coverage data from project tree into ParsedTreeCoverage data structure.
+        calls _parse_function_coverage for each function in project tree to aggregate coverage data into parsed_tree_coverage object. '''
     parsed_tree_coverage = ParsedTreeCoverage()
     if project_tree.functions: # there are top level functions
         parsed_tree_coverage.classes[TOP_LEVEL_CLASS_NAME] = ParsedClass(0, 0)
