@@ -134,9 +134,9 @@ header{display:flex;align-items:center;justify-content:space-between;padding:13p
 .csep{color:var(--bdr2);padding:0 3px;user-select:none;font-size:13px}
 
 /* ── Legend ── */
-#leg{display:flex;align-items:center;gap:14px;padding:5px 22px;border-bottom:1px solid var(--bdr);font-size:9px;color:var(--muted);flex-wrap:wrap;flex-shrink:0;letter-spacing:.5px;text-transform:uppercase}
-#leg .li{display:flex;align-items:center;gap:5px}
-#leg .sw{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+#leg, #leg-sq{display:flex;align-items:center;gap:14px;padding:5px 22px;border-bottom:1px solid var(--bdr);font-size:9px;color:var(--muted);flex-wrap:wrap;flex-shrink:0;letter-spacing:.5px;text-transform:uppercase}
+#leg .li, #leg-sq .li{display:flex;align-items:center;gap:5px}
+#leg .sw, #leg-sq .sw{width:9px;height:9px;border-radius:2px;flex-shrink:0}
 .leg-div{width:1px;height:12px;background:var(--bdr2);margin:0 2px}
 .leg-note{margin-left:auto;color:var(--txt);font-size:9px}
 
@@ -246,19 +246,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:13p
   <!-- ── Main content ── -->
   <div id="main">
     <div id="bc"></div>
-    <div id="leg">
-      <span>Square Color Legend:</span>
-      <div class="li"><span class="sw" style="background:#046836"></span>90–100%</div>
-      <div class="li"><span class="sw" style="background:#009247"></span>80–90%</div>
-      <div class="li"><span class="sw" style="background:#3ab54a"></span>70–80%</div>
-      <div class="li"><span class="sw" style="background:#8dc641"></span>60–70%</div>
-      <div class="li"><span class="sw" style="background:#dae026"></span>50–60%</div>
-      <div class="li"><span class="sw" style="background:#faed22"></span>40–50%</div>
-      <div class="li"><span class="sw" style="background:#fbb039"></span>30–40%</div>
-      <div class="li"><span class="sw" style="background:#f7941f"></span>20–30%</div>
-      <div class="li"><span class="sw" style="background:#f15927"></span>10–20%</div>
-      <div class="li"><span class="sw" style="background:#ed2027"></span>0–10%</div>
-    </div>
+    <div id="leg-sq"></div>
     <div id="leg">
       <span>Line Color Legend:</span>
       <div class="li"><span class="sw" style="background:rgba(62,207,142,.18);outline:1px solid var(--green)"></span>hit</div>
@@ -483,21 +471,28 @@ function showEmpty(yes) {
 // ═══════════════════════════════════════════════════════════════
 //  HELPERS
 // ═══════════════════════════════════════════════════════════════
+const COLOR_TIERS = [
+  { threshold: 90, color: '#074528', range: '90–100%' },
+  { threshold: 80, color: '#049632', range: '80–90%' },
+  { threshold: 70, color: '#287534', range: '70–80%' },
+  { threshold: 60, color: '#5c802f', range: '60–70%' },
+  { threshold: 50, color: '#8b901e', range: '50–60%' },
+  { threshold: 40, color: '#9f981c', range: '40–50%' },
+  { threshold: 30, color: '#9f722a', range: '30–40%' },
+  { threshold: 20, color: '#9d611a', range: '20–30%' },
+  { threshold: 10, color: '#9a3c1f', range: '10–20%' },
+  { threshold: 0,  color: '#97191f', range: '0–10%' },
+];
+
 const pc  = v => v.toFixed(1) + '%';
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
 function covColor(p, has) {
   if (!has) return '#222840';
-  if (p >= 90) return '#046836';
-  if (p >= 80) return '#009247';
-  if (p >= 70) return '#3ab54a';
-  if (p >= 60) return '#8dc641';
-  if (p >= 50) return '#dae026';
-  if (p >= 40) return '#faed22';
-  if (p >= 30) return '#fbb039';
-  if (p >= 20) return '#f7941f';
-  if (p >= 10) return '#f15927';
-  return '#ed2027';
+  for (const tier of COLOR_TIERS) {
+    if (p >= tier.threshold) return tier.color;
+  }
+  return COLOR_TIERS[COLOR_TIERS.length - 1].color;
 }
 
 function updateHeader(modules) {
@@ -774,6 +769,10 @@ const hs=document.getElementById('hstats');
   el.innerHTML=`<span class="chip-lbl">${lbl}</span><span class="chip-sep"></span><span class="chip-val">${val}</span><span class="chip-bar"><span class="chip-fill" style="width:0%"></span></span>`;
   hs.appendChild(el);
 });
+
+// Build color legend from COLOR_TIERS
+const legSqEl = document.getElementById('leg-sq');
+legSqEl.innerHTML = '<span>Square Color Legend:</span>' + COLOR_TIERS.map(t => `<div class="li"><span class="sw" style="background:${t.color}"></span>${t.range}</div>`).join('');
 
 buildSidebar();
 updateBC();
