@@ -6,6 +6,7 @@ from .constants import REPO_ROOT, LOG_DIR
 from .project_tree import source_to_project_tree, prune_project_tree
 from .log import add_logs
 from .test_runner import run_tests, populate_project_tree
+from .ui import ui
 
 
 def parse_args():
@@ -40,15 +41,14 @@ def main():
     if len(source_files) != len(project_trees):
         raise RuntimeError("Failed to parse one or more source file into a project tree")
 
-    run_tests([t.root_node for t in project_trees], source_files, project_path, log_file_path)
+    test_names = run_tests([t.root_node for t in project_trees], source_files, project_path, log_file_path)
 
     for tr in project_trees:
         populate_project_tree(tr, log_file_path)
         prune_project_tree(tr)
-        print(tr.to_json_str())
 
-    # TODO: visualize the project_trees
     # right now the visualization only supports individual project trees, but eventually should be able
     # to pass in a list of project trees
+    ui.visualize(project_trees[0], test_names, os.path.join(project_path, source_files[0]))
 
 main()

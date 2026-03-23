@@ -1,4 +1,11 @@
-from schedule import WeekPlanner, classify_day_load, plan_focus_blocks, weekly_summary
+from schedule import (
+    WeekDigest,
+    WeekPlanner,
+    classify_day_load,
+    plan_focus_blocks,
+    streak_bonus,
+    weekly_summary,
+)
 
 
 def test_classify_day_load_no_data():
@@ -27,7 +34,12 @@ def test_plan_focus_blocks_branching():
 
 def test_weekly_summary_combines_functions():
     summary = weekly_summary([2, 4, 6, 1])
-    assert summary == {"status": "balanced", "days": 4, "blocks": 7}
+    assert summary == {
+        "status": "balanced",
+        "days": 4,
+        "blocks": 7,
+        "streak_bonus": 3,
+    }
 
 
 def test_class_methods_match_top_level_functions():
@@ -43,4 +55,23 @@ def test_class_weekly_summary():
         "status": "balanced",
         "days": 3,
         "blocks": 7,
+        "streak_bonus": 3,
     }
+
+
+def test_streak_bonus_small_run():
+    assert streak_bonus(1) == 1
+
+
+def test_week_planner_heaviest_day_index():
+    assert WeekPlanner([1, 9, 3]).heaviest_day_index() == 1
+
+
+def test_week_digest_peak_and_medium_band():
+    digest = WeekDigest([1, 4, 2])
+    assert digest.peak_load() == 4
+    assert digest.load_band() == "medium"
+
+
+def test_week_digest_slack_when_under_target():
+    assert WeekDigest([1, 1]).slack_score(10) == 8

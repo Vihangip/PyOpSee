@@ -12,3 +12,4 @@ __pycache__
 .tmp
 test_analysis.csv
 .log
+.DS_Store

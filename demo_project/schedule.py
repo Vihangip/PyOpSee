@@ -1,3 +1,13 @@
+def streak_bonus(run_length: int) -> int:
+    if run_length <= 0:
+        return 0
+    if run_length <= 2:
+        return 1
+    if run_length <= 5:
+        return 3
+    return 6
+
+
 def classify_day_load(tasks: list[int]) -> str:
     planner = WeekPlanner(tasks)
     return planner.classify_load()
@@ -56,7 +66,60 @@ class WeekPlanner:
             total_blocks += block
 
         status = self.classify_load()
-        return {"status": status, "days": len(self.tasks), "blocks": total_blocks}
+        bonus = streak_bonus(len(self.tasks))
+        return {
+            "status": status,
+            "days": len(self.tasks),
+            "blocks": total_blocks,
+            "streak_bonus": bonus,
+        }
+
+    def heaviest_day_index(self) -> int:
+        if len(self.tasks) == 0:
+            return -1
+        best_i = 0
+        i = 1
+        while i < len(self.tasks):
+            if self.tasks[i] > self.tasks[best_i]:
+                best_i = i
+            i += 1
+        return best_i
+
+
+class WeekDigest:
+    def __init__(self, tasks: list[int]):
+        self.tasks = tasks
+
+    def peak_load(self) -> int:
+        if len(self.tasks) == 0:
+            return 0
+        best = self.tasks[0]
+        i = 1
+        while i < len(self.tasks):
+            if self.tasks[i] > best:
+                best = self.tasks[i]
+            i += 1
+        return best
+
+    def load_band(self) -> str:
+        peak = self.peak_load()
+        if peak == 0:
+            return "empty"
+        if peak <= 2:
+            return "light"
+        if peak <= 5:
+            return "medium"
+        return "heavy"
+
+    def slack_score(self, target: int) -> int:
+        total = 0
+        for t in self.tasks:
+            total += t
+        if total < target:
+            return target - total
+        if total == target:
+            return 0
+        return -(total - target)
 
 
 def weekly_summary(tasks: list[int]) -> dict[str, int | str]:

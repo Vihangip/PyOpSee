@@ -10,7 +10,16 @@ from ast import AST
 from .ast_utils import from_ast
 from .project_tree import Module
 
-def run_tests(injected_asts: list[AST], source_names: list[str], project_path: str, log_file_path: str):
+def collect_test_names(log_file_path: str) -> list[str]:
+    test_names = set()
+    with open(log_file_path, mode ='r') as file:
+        log_file = csv.reader(file)
+        for test_file, test_class, test_name, _ in log_file:
+            test_names.add(f"{test_file}::{test_class}::{test_name}")
+    return list(test_names)
+            
+
+def run_tests(injected_asts: list[AST], source_names: list[str], project_path: str, log_file_path: str) -> list[str]:
     temp_dir = tempfile.TemporaryDirectory()
     temp_dir_path = temp_dir.name
 
@@ -42,6 +51,8 @@ def run_tests(injected_asts: list[AST], source_names: list[str], project_path: s
         raise RuntimeError(f"pytest run failed: {result.stderr}")
     
     temp_dir.cleanup()
+
+    return collect_test_names(log_file_path)
 
 
 def parse_log_line(line, branches_hit: defaultdict):
