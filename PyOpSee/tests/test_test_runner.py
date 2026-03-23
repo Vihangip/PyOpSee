@@ -19,33 +19,33 @@ def test_parse_log_line_populates_branches_hit():
 def test_parse_log_file_collects_multiple_entries(tmp_path):
     log_path = tmp_path / "log.csv"
     log_path.write_text(
-        "tests/test_a.py,TestA,test_one,1\n"
-        "tests/test_b.py,TestB,test_two,2\n"
+        "tests/test_a.py,TestA,test_one,testuuid1\n"
+        "tests/test_b.py,TestB,test_two,testuuid2\n"
     )
 
     branches_hit = defaultdict(set)
     test_runner.parse_log_file(str(log_path), branches_hit)
 
-    assert branches_hit["1"] == {"tests/test_a.py::TestA::test_one"}
-    assert branches_hit["2"] == {"tests/test_b.py::TestB::test_two"}
+    assert branches_hit["testuuid1"] == {"tests/test_a.py::TestA::test_one"}
+    assert branches_hit["testuuid2"] == {"tests/test_b.py::TestB::test_two"}
 
 
 def test_populate_project_tree_sets_hit_test_names(tmp_path):
     log_path = tmp_path / "log.csv"
     log_path.write_text(
-        "tests/test_a.py,TestA,test_one,1\n"
-        "tests/test_b.py,TestB,test_two,2\n"
+        "tests/test_a.py,TestA,test_one,testuuid1\n"
+        "tests/test_b.py,TestB,test_two,testuuid2\n"
     )
 
     branch1 = Branch(
-        branch_id=1,
+        branch_id="testuuid1",
         hit_test_names=set(),
         branch_body=[],
         is_implicit_else=False,
         line_to_annotate=1,
     )
     branch2 = Branch(
-        branch_id=2,
+        branch_id="testuuid2",
         hit_test_names=set(),
         branch_body=[],
         is_implicit_else=False,
@@ -80,12 +80,12 @@ def test_read_logs_csv_aggregates_multiple_tests_for_same_branch(tmp_path):
 def test_populate_project_tree_merges_multiple_tests_for_same_branch(tmp_path):
     log_path = tmp_path / "log_same_branch_tree.csv"
     log_path.write_text(
-        "tests/test_a.py,TestA,test_one,5\n"
-        "tests/test_b.py,TestB,test_two,5\n"
+        "tests/test_a.py,TestA,test_one,testuuid1\n"
+        "tests/test_b.py,TestB,test_two,testuuid1\n"
     )
 
     branch = Branch(
-        branch_id=5,
+        branch_id="testuuid1",
         hit_test_names=set(),
         branch_body=[],
         is_implicit_else=False,

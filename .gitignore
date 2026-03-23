@@ -11,3 +11,6 @@ __pycache__
 .idea
 .tmp
 test_analysis.csv
+.log
+.DS_Store
+coverage.html
