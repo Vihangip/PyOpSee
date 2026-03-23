@@ -7,6 +7,7 @@ from .project_tree import source_to_project_tree, prune_project_tree
 from .log import add_logs
 from .test_runner import run_tests, populate_project_tree
 
+
 def parse_args():
     parser = argparse.ArgumentParser("pyopsee")
     parser.add_argument("source_file", help="The name of the source file1 under test.", type=str)
@@ -14,31 +15,40 @@ def parse_args():
     args = parser.parse_args()
     return args
 
-# add the epoch time (in seconds) to the end of the log
-log_file_path = os.path.join(LOG_DIR, f"log_{int(time.time())}.csv")
-args = parse_args()
 
-project_path = os.path.join(REPO_ROOT, args.project_dir)
+def main():
+    # add the epoch time (in seconds) to the end of the log
+    log_file_path = os.path.join(LOG_DIR, f"log_{int(time.time())}.csv")
+    args = parse_args()
 
-# these are currently a list to allow for easy switch to anaylzing entire projects
-source_files = [args.source_file]
-project_trees = []
+    project_path = os.path.join(REPO_ROOT, args.project_dir)
 
-# create project trees and inject the logs for each source file under test
-for source_file_name in source_files:
-    code_path = os.path.join(project_path, source_file_name)
-    with open(code_path, 'r') as file:
-        code_text = file.read()
-    # remove the .py suffix for the module name
-    project_tree = source_to_project_tree((source_file_name).split('.')[0], code_text)
-    project_trees.append(project_tree)
-    add_logs(project_tree, log_file_path)
+    # these are currently a list to allow for easy switch to anaylzing entire projects
+    source_files = [args.source_file]
+    project_trees = []
 
-run_tests([t.root_node for t in project_trees], source_files, project_path, log_file_path)
+    # create project trees and inject the logs for each source file under test
+    for source_file_name in source_files:
+        code_path = os.path.join(project_path, source_file_name)
+        with open(code_path, 'r') as file:
+            code_text = file.read()
+        # remove the .py suffix for the module name
+        project_tree = source_to_project_tree((source_file_name).split('.')[0], code_text)
+        project_trees.append(project_tree)
+        add_logs(project_tree, log_file_path)
 
-for tr in project_trees:
-    populate_project_tree(tr, log_file_path)
-    prune_project_tree(tr)
+    if len(source_files) != len(project_trees):
+        raise RuntimeError("Failed to parse one or more source file into a project tree")
 
+    run_tests([t.root_node for t in project_trees], source_files, project_path, log_file_path)
 
-# TODO: visualize the project_tree
+    for tr in project_trees:
+        populate_project_tree(tr, log_file_path)
+        prune_project_tree(tr)
+        print(tr.to_json_str())
+
+    # TODO: visualize the project_trees
+    # right now the visualization only supports individual project trees, but eventually should be able
+    # to pass in a list of project trees
+
+main()
