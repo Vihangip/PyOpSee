@@ -1,0 +1,782 @@
+<!-- Begin code generate by Claude on Mar 15 -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PyOpSee Report</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;800&display=swap');
+
+:root {
+  --bg:     #0b0d11;
+  --surf:   #101318;
+  --surf2:  #161a21;
+  --bdr:    #1d2130;
+  --bdr2:   #272e40;
+  --txt:    #b0baca;
+  --muted:  #b0baca;
+  --bright: #e2e8f4;
+  --green:  #3ecf8e;
+  --amber:  #f5a623;
+  --red:    #f16565;
+  --blue:   #5b9cf6;
+  --font:   'JetBrains Mono', monospace;
+  --ui:     'Syne', sans-serif;
+  --sidebar-w: 240px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--txt);font-family:var(--font);font-size:12px;display:flex;flex-direction:column;overflow:hidden}
+
+/* ── Header ── */
+header{display:flex;align-items:center;justify-content:space-between;padding:13px 22px;border-bottom:1px solid var(--bdr);background:var(--surf);gap:12px;flex-shrink:0;flex-wrap:wrap;z-index:10}
+.logo{display:flex;align-items:baseline;gap:10px}
+.logo h1{font-family:var(--ui);font-weight:800;font-size:17px;color:var(--bright);letter-spacing:-.5px}
+.logo .tag{font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);border:1px solid var(--bdr2);padding:2px 7px;border-radius:3px}
+.hstats{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:5px;border:1px solid var(--bdr);background:var(--bg);font-size:11px;white-space:nowrap;transition:border-color .15s}
+.chip-lbl{color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.5px}
+.chip-val{color:var(--bright);font-weight:600}
+.chip-bar{width:44px;height:3px;background:var(--bdr2);border-radius:2px;overflow:hidden}
+.chip-fill{height:100%;border-radius:2px;transition:width .3s}
+.chip-sep{width:1px;height:13px;background:var(--bdr2)}
+
+/* ── Body layout: sidebar + main ── */
+#body{display:flex;flex:1;min-height:0;overflow:hidden}
+
+/* ── Sidebar ── */
+#sidebar{
+  width:var(--sidebar-w);flex-shrink:0;
+  background:var(--surf);border-right:1px solid var(--bdr);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.sb-head{
+  padding:10px 14px 8px;border-bottom:1px solid var(--bdr);flex-shrink:0;
+}
+.sb-title{font-family:var(--ui);font-size:11px;font-weight:600;color:var(--bright);letter-spacing:.3px;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px}
+.sb-search{
+  width:100%;background:var(--bg);border:1px solid var(--bdr2);border-radius:5px;
+  color:var(--txt);font-family:var(--font);font-size:11px;padding:5px 9px;
+  outline:none;transition:border-color .15s;
+}
+.sb-search:focus{border-color:var(--blue)}
+.sb-search::placeholder{color:var(--muted)}
+
+.sb-actions{display:flex;gap:6px;padding:7px 14px 6px;border-bottom:1px solid var(--bdr);flex-shrink:0}
+.sb-btn{
+  flex:1;font-family:var(--font);font-size:9px;font-weight:600;letter-spacing:.5px;
+  text-transform:uppercase;padding:4px 0;border-radius:4px;cursor:pointer;
+  border:1px solid var(--bdr2);background:transparent;color:var(--muted);
+  transition:all .15s;
+}
+.sb-btn:hover{color:var(--txt);border-color:var(--txt)}
+.sb-btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.sb-btn.primary:hover{background:#4a8ae0}
+
+.sb-list{overflow-y:auto;flex:1;padding:6px 0;scrollbar-width:thin;scrollbar-color:var(--bdr2) transparent}
+.sb-list::-webkit-scrollbar{width:3px}
+.sb-list::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:2px}
+
+.sb-group{margin-bottom:2px}
+.sb-group-hdr{
+  padding:4px 14px 3px;font-size:9px;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.8px;font-weight:600;
+  cursor:pointer;display:flex;align-items:center;gap:5px;user-select:none;
+}
+.sb-group-hdr:hover{color:var(--txt)}
+.sb-group-arrow{font-size:8px;transition:transform .15s;display:inline-block}
+.sb-group.collapsed .sb-group-arrow{transform:rotate(-90deg)}
+.sb-group.collapsed .sb-group-items{display:none}
+
+.sb-item{
+  display:flex;align-items:center;gap:8px;
+  padding:5px 14px 5px 22px;cursor:pointer;
+  transition:background .1s;user-select:none;
+  border-left:2px solid transparent;
+}
+.sb-item:hover{background:rgba(255,255,255,.04)}
+.sb-item.selected{
+  background:rgba(91,156,246,.08);
+  border-left-color:var(--blue);
+}
+.sb-item.selected .sb-item-name{color:var(--bright)}
+
+.sb-check{
+  width:13px;height:13px;border-radius:3px;flex-shrink:0;
+  border:1px solid var(--bdr2);background:transparent;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .12s;
+}
+.sb-item.selected .sb-check{background:var(--blue);border-color:var(--blue)}
+.sb-check-tick{color:#fff;font-size:9px;font-weight:700;display:none}
+.sb-item.selected .sb-check-tick{display:block}
+
+.sb-item-name{font-size:10px;color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:color .12s}
+.sb-item-fill{height:100%;border-radius:2px}
+
+.sb-footer{
+  padding:8px 14px;border-top:1px solid var(--bdr);flex-shrink:0;
+  font-size:9px;color:var(--muted);text-align:center;
+}
+#sel-count{color:var(--blue);font-weight:600}
+
+/* ── Main panel ── */
+#main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+
+/* ── Breadcrumb ── */
+#bc{display:flex;align-items:center;padding:0 22px;height:34px;border-bottom:1px solid var(--bdr);background:var(--bg);flex-shrink:0;overflow-x:auto;scrollbar-width:none}
+#bc::-webkit-scrollbar{display:none}
+.crumb{font-size:11px;color:var(--muted);cursor:pointer;padding:2px 5px;border-radius:3px;white-space:nowrap;transition:color .12s}
+.crumb:hover{color:var(--txt)}
+.crumb.active{color:var(--bright);font-weight:600;cursor:default}
+.csep{color:var(--bdr2);padding:0 3px;user-select:none;font-size:13px}
+
+/* ── Legend ── */
+#leg, #leg-sq{display:flex;align-items:center;gap:14px;padding:5px 22px;border-bottom:1px solid var(--bdr);font-size:9px;color:var(--muted);flex-wrap:wrap;flex-shrink:0;letter-spacing:.5px;text-transform:uppercase}
+#leg .li, #leg-sq .li{display:flex;align-items:center;gap:5px}
+#leg .sw, #leg-sq .sw{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+.leg-div{width:1px;height:12px;background:var(--bdr2);margin:0 2px}
+.leg-note{margin-left:auto;color:var(--txt);font-size:9px}
+
+/* ── Empty state ── */
+#empty{
+  flex:1;display:none;align-items:center;justify-content:center;
+  flex-direction:column;gap:10px;color:var(--muted);
+}
+#empty.show{display:flex}
+#empty .em-icon{font-size:28px;opacity:.3}
+#empty .em-msg{font-size:11px;text-align:center;line-height:1.6}
+
+/* ── Chart area ── */
+#wrap{flex:1;padding:14px 22px 18px;overflow:hidden;position:relative;min-height:0}
+#chart{display:block}
+.node rect{stroke:var(--bg);stroke-width:1.5;cursor:pointer;transition:filter .13s}
+.node text{pointer-events:none;fill:rgba(255,255,255,.85);font-family:var(--font)}
+.nlbl{font-size:10px;font-weight:500}
+.npct{font-size:9px}
+.hint{position:absolute;bottom:24px;right:28px;font-size:9px;color:var(--bdr2);display:flex;gap:10px;text-transform:uppercase;letter-spacing:.5px;pointer-events:none}
+.hint kbd{background:var(--surf);border:1px solid var(--bdr);border-radius:3px;padding:1px 5px;font-family:var(--font);font-size:8px}
+
+/* ── Module tooltip ── */
+#tt{position:fixed;z-index:999;width:300px;background:var(--surf);border:1px solid var(--bdr2);border-radius:9px;box-shadow:0 16px 48px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.04);pointer-events:none;opacity:0;transition:opacity .12s;overflow:hidden}
+#tt.show{opacity:1}
+.tt-head{padding:11px 14px 10px;border-bottom:1px solid var(--bdr);display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.tt-fn{font-size:12px;font-weight:600;color:var(--bright);word-break:break-all}
+.tt-path{font-size:9px;color:var(--muted);margin-top:2px}
+.tt-badge{flex-shrink:0;font-size:13px;font-weight:700;padding:3px 10px;border-radius:5px}
+.tt-grid{background:var(--bdr);border-bottom:1px solid var(--bdr)}
+.tt-cell{background:var(--surf);padding:8px 14px}
+.tt-cl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.tt-cv{font-size:12px;font-weight:700}
+.tt-cs{font-size:9px;color:var(--muted);margin-top:1px}
+.tt-bars{padding:9px 14px 10px;display:flex;flex-direction:column;gap:5px}
+.tt-br{display:flex;align-items:center;gap:8px;font-size:9px}
+.tt-bl{width:52px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;flex-shrink:0}
+.tt-bt{flex:1;height:3px;background:var(--bdr2);border-radius:2px;overflow:hidden}
+.tt-bf{display:block;height:100%;border-radius:2px}
+.tt-bn{width:36px;text-align:right;color:var(--txt);font-weight:600;font-size:9px}
+.tt-hint{padding:7px 14px;font-size:9px;color:var(--muted);border-top:1px solid var(--bdr)}
+
+/* ── Function detail panel ── */
+#detail{position:fixed;z-index:999;width:420px;max-height:90vh;background:var(--surf);border:1px solid var(--bdr2);border-radius:9px;box-shadow:0 20px 60px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.04);pointer-events:none;opacity:0;transition:opacity .12s;display:flex;flex-direction:column;overflow:hidden}
+#detail.show{opacity:1}
+.det-head{padding:11px 14px 10px;border-bottom:1px solid var(--bdr);display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-shrink:0}
+.det-fn{font-size:12px;font-weight:600;color:var(--bright);word-break:break-all;line-height:1.4}
+.det-sig{font-size:9px;color:var(--muted);margin-top:3px;font-style:italic}
+.det-badge{flex-shrink:0;font-size:13px;font-weight:700;padding:3px 10px;border-radius:5px}
+.det-stats{background:var(--bdr);border-bottom:1px solid var(--bdr);flex-shrink:0}
+.det-cell{background:var(--surf);padding:7px 14px}
+.det-cl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.det-cv{font-size:11px;font-weight:700}
+.det-cs{font-size:9px;color:var(--muted);margin-top:1px}
+.det-src-hdr{padding:6px 14px 5px;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--bdr);flex-shrink:0;display:flex;align-items:center;justify-content:space-between}
+.src-counts{display:flex;gap:10px}
+.det-scroll{overflow-y:auto;flex:1;min-height:0;scrollbar-width:thin;scrollbar-color:var(--bdr2) transparent}
+.det-scroll::-webkit-scrollbar{width:3px}
+.det-scroll::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:2px}
+
+/* ── Source lines ── */
+.sl{display:grid;grid-template-columns:34px 1fr;border-bottom:1px solid rgba(255,255,255,.025)}
+.sl:last-child{border-bottom:none}
+.sl:hover{background:rgba(255,255,255,.018)}
+.sl-n{padding:5px 6px 5px 0;color:var(--muted);font-size:9px;text-align:right;border-right:2px solid transparent;background:var(--surf2);user-select:none;display:flex;align-items:flex-start;justify-content:flex-end;padding-top:5px}
+.sl-body{display:flex;flex-direction:column;min-width:0}
+.sl-c{padding:4px 8px;font-family:var(--font);font-size:10px;color:var(--txt);white-space:pre;overflow:hidden;text-overflow:ellipsis;line-height:1.5;min-height:22px;display:flex;align-items:center}
+.sl-branches{padding:0 8px 5px;display:flex;flex-wrap:wrap;gap:3px}
+.bp{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-family:var(--font);padding:2px 8px 2px 5px;border-radius:20px;border:1px solid transparent;white-space:nowrap}
+.bp.taken{background:rgba(62,207,142,.1);border-color:rgba(62,207,142,.28);color:var(--green)}
+.bp.not-taken{background:rgba(241,101,101,.1);border-color:rgba(241,101,101,.28);color:var(--red)}
+.bp .bpi{font-size:10px;font-weight:700}
+.bp .bpl{font-weight:500;letter-spacing:.1px}
+.sl.hit  .sl-n{border-right-color:var(--green)}
+.sl.hit  .sl-c{background:rgba(62,207,142,.06)}
+.sl.miss .sl-n{border-right-color:var(--red)}
+.sl.miss .sl-c{background:rgba(241,101,101,.07);color:rgba(180,192,210,.42)}
+.sl.implicit .sl-n{border-right-color:var(--amber)}
+.sl.implicit .sl-c{background:rgba(245,166,35,.055)}
+.sl.neu  .sl-n{border-right-color:transparent}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo"><h1>PyOpSee</h1><span class="tag">branch coverage</span></div>
+  <div class="hstats" id="hstats"></div>
+</header>
+
+<div id="body">
+
+  <!-- ── Sidebar: test selector ── -->
+  <div id="sidebar">
+    <div class="sb-head">
+      <div class="sb-title">Tests</div>
+      <input class="sb-search" id="sb-search" type="text" placeholder="Search tests…" autocomplete="off">
+    </div>
+    <div class="sb-actions">
+      <button class="sb-btn" id="btn-none">None</button>
+      <button class="sb-btn" id="btn-all">All</button>
+      <button class="sb-btn primary" id="btn-apply">Apply</button>
+    </div>
+    <div class="sb-list" id="sb-list"></div>
+    <div class="sb-footer"><span id="sel-count">0</span> tests selected</div>
+  </div>
+
+  <!-- ── Main content ── -->
+  <div id="main">
+    <div id="bc"></div>
+    <div id="leg-sq"></div>
+    <div id="leg">
+      <span>Line Color Legend:</span>
+      <div class="li"><span class="sw" style="background:rgba(62,207,142,.18);outline:1px solid var(--green)"></span>hit</div>
+      <div class="li"><span class="sw" style="background:rgba(241,101,101,.18);outline:1px solid var(--red)"></span>miss</div>
+      <div class="li"><span class="sw" style="background:rgba(245,166,35,.18);outline:1px solid var(--amber)"></span>implicit else missed</div>
+    </div>
+    <div id="empty" class="show">
+      <div class="em-icon">◫</div>
+      <div class="em-msg">No tests selected.<br>Pick tests from the sidebar and click <strong>Apply</strong>.</div>
+    </div>
+    <div id="wrap" style="display:none">
+      <svg id="chart"></svg>
+    </div>
+  </div>
+
+</div>
+
+<div id="tt"></div>
+<div id="detail"></div>
+<!-- End code generate by Claude on Mar 15 -->
+<script>
+
+// ═══════════════════════════════════════════════════════════════
+// EMBEDDED DATA
+// ═══════════════════════════════════════════════════════════════
+
+const TESTS_META = {TESTS_META_DATA}
+const CLASSES_META = {CLASSES_META_DATA}
+const FUNCTIONS_META = {FUNCTIONS_META_DATA}
+const TEST_COVERAGE_META = {TEST_COVERAGE_META_DATA}
+const PY_CODE = {PY_CODE_DATA}
+const ID_TO_LINE_MAP = {ID_TO_LINE_MAP_DATA}
+
+// ═══════════════════════════════════════════════════════════════
+//  MERGE: union per-test coverage using TEST_COVERAGE_META
+//         with sizes from CLASSES_META and FUNCTIONS_META
+// ═══════════════════════════════════════════════════════════════
+function mergeModules(selectedTestIds) {
+  // Build union of branch_hit_ids for each class and function
+  const classUnion = {}; 
+  const funcUnion = {};
+
+  // Calculate coverage for selected tests
+  for (const testId of selectedTestIds) {
+    const testCov = TEST_COVERAGE_META[testId];
+    if (!testCov) continue;
+    
+    for (const [className, classCov] of Object.entries(testCov)) {
+      if (!classUnion[className]) classUnion[className] = new Set();
+      for (const [funcKey, funcCov] of Object.entries(classCov)) {
+        if (funcKey === 'all_branch_hit_ids') {
+          for (const branchId of (funcCov || [])) {
+            classUnion[className].add(branchId);
+          }
+          continue;
+        }
+        if (funcKey === 'functions') { // should always be the case (function is the other key)
+          for (const [funcName, branchIds] of Object.entries(funcCov)) {
+            const fullFuncKey = `${className}.${funcName}`;
+            if (!funcUnion[fullFuncKey]) funcUnion[fullFuncKey] = new Set();
+            for (const branchId of (branchIds || [])) {
+              funcUnion[fullFuncKey].add(branchId);
+            }
+          }
+          continue;
+        }
+      }
+    }
+  }
+
+  // Build class-level data with sizes and coverage
+  const classes = Object.entries(CLASSES_META).map(([className, meta]) => { // TODO: add toggle between branches and lines for sqaure size
+    const branches = meta.num_branches;
+    const coveredBranches = classUnion[className]?.size || 0;
+    const coverage = branches > 0 ? (coveredBranches / branches) * 100 : 0;
+    
+    // Build function-level data 
+    const functions = [];
+    for (const [funcKey, funcMeta] of Object.entries(FUNCTIONS_META)) {
+      if (!funcKey.startsWith(className + '.')) continue;
+      
+      const funcName = funcKey.substring(className.length + 1);
+      const branchSet = funcUnion[funcKey] || new Set();
+      
+      const funcBranches = funcMeta.num_branches;
+      const funcCovered = branchSet.size;
+      const funcCoverage = funcBranches > 0 ? (funcCovered / funcBranches) * 100 : 0;
+      
+      functions.push({
+        name: funcName,
+        key: funcKey,
+        size: funcMeta.size,
+        branches: funcBranches,
+        b_covered: funcCovered,
+        coverage: funcCoverage,
+        hit_branch_ids: Array.from(branchSet),
+        start_line: funcMeta.start_line,
+        end_line: funcMeta.end_line,
+      });
+    }
+    
+    return {
+      name: className,
+      size: meta.size,
+      branches: branches,
+      b_covered: coveredBranches,
+      coverage: coverage,
+      functions: functions,
+    };
+  });
+  
+  return classes;
+}
+
+// Begin code template generated by Claude on Mar 15, 
+// but with parts that were adjusted manually to fit our requirements.
+// Significant blocks are annotated but some changes are very small, and therefore not annotated
+
+// ═══════════════════════════════════════════════════════════════
+//  SIDEBAR
+// ═══════════════════════════════════════════════════════════════
+const pending = new Set();   // staged selection (not yet applied)
+let   active  = new Set();   // currently rendered selection
+
+function buildSidebar() {
+  const list = document.getElementById('sb-list');
+  list.innerHTML = '';
+  const groups = {};
+  for (const t of TESTS_META) {
+    if (!groups[t.group]) groups[t.group] = [];
+    groups[t.group].push(t);
+  }
+  for (const [group, tests] of Object.entries(groups)) {
+    const gDiv = document.createElement('div');
+    gDiv.className = 'sb-group';
+    gDiv.dataset.group = group;
+
+    const hdr = document.createElement('div');
+    hdr.className = 'sb-group-hdr';
+    hdr.innerHTML = `<span class="sb-group-arrow">▾</span>${group}`;
+    hdr.onclick = () => { gDiv.classList.toggle('collapsed'); };
+
+    const items = document.createElement('div');
+    items.className = 'sb-group-items';
+
+    for (const t of tests) {
+      const item = document.createElement('div');
+      item.className = 'sb-item';
+      item.dataset.id = t.id;
+      item.innerHTML = `
+        <span class="sb-check"><span class="sb-check-tick">✓</span></span>
+        <span class="sb-item-name" title="${t.name}">${t.name}</span>`;
+      item.onclick = () => togglePending(t.id, item);
+      items.appendChild(item);
+    }
+    gDiv.appendChild(hdr);
+    gDiv.appendChild(items);
+    list.appendChild(gDiv);
+  }
+  updateSelCount();
+}
+
+function togglePending(id, el) {
+  if (pending.has(id)) { pending.delete(id); el.classList.remove('selected'); }
+  else                  { pending.add(id);    el.classList.add('selected');    }
+  updateSelCount();
+}
+
+function updateSelCount() {
+  document.getElementById('sel-count').textContent = pending.size;
+}
+
+function setSidebarSelection(tests) {
+  pending.clear();
+  for (const t of tests) pending.add(t.id);
+  document.querySelectorAll('.sb-item').forEach(el => {
+    const sel = pending.has(parseInt(el.dataset.id, 10));
+    el.classList.toggle('selected', sel);
+  });
+  updateSelCount();
+}
+
+// Filter sidebar by search
+document.getElementById('sb-search').addEventListener('input', e => {
+  const q = e.target.value.toLowerCase();
+  document.querySelectorAll('.sb-item').forEach(el => {
+    const name = el.querySelector('.sb-item-name').textContent.toLowerCase();
+    el.style.display = name.includes(q) ? '' : 'none';
+  });
+  // show/hide groups with all items hidden
+  document.querySelectorAll('.sb-group').forEach(g => {
+    const anyVisible = [...g.querySelectorAll('.sb-item')].some(i=>i.style.display!=='none');
+    g.style.display = anyVisible ? '' : 'none';
+  });
+});
+
+document.getElementById('btn-all').onclick  = () => setSidebarSelection(TESTS_META);
+document.getElementById('btn-none').onclick = () => setSidebarSelection([]);
+document.getElementById('btn-apply').onclick = applySelection;
+
+function applySelection() {
+  active = new Set(pending);
+  const merged = mergeModules([...active]);
+  currentModules = merged;
+  updateHeader(merged);
+    if (active.size === 0) {
+    showEmpty(true);
+  } else {
+    showEmpty(false);
+    view === 'functions' && currentModule
+      ? renderFunctions(merged.find(m=>m.name===currentModule.name) || merged[0])
+      : renderModules(merged);
+  }
+}
+
+function showEmpty(yes) {
+  document.getElementById('empty').classList.toggle('show', yes);
+  document.getElementById('wrap').style.display = yes ? 'none' : '';
+  if (!yes) resize(); // re-measure now that #wrap is visible
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════════════════════
+const COLOR_TIERS = [
+  { threshold: 90, color: '#074528', range: '90–100%' },
+  { threshold: 80, color: '#049632', range: '80–90%' },
+  { threshold: 70, color: '#287534', range: '70–80%' },
+  { threshold: 60, color: '#5c802f', range: '60–70%' },
+  { threshold: 50, color: '#8b901e', range: '50–60%' },
+  { threshold: 40, color: '#9f981c', range: '40–50%' },
+  { threshold: 30, color: '#9f722a', range: '30–40%' },
+  { threshold: 20, color: '#9d611a', range: '20–30%' },
+  { threshold: 10, color: '#9a3c1f', range: '10–20%' },
+  { threshold: 0,  color: '#97191f', range: '0–10%' },
+];
+
+const pc  = v => v.toFixed(1) + '%';
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+function covColor(p, has) {
+  if (!has) return '#222840';
+  for (const tier of COLOR_TIERS) {
+    if (p >= tier.threshold) return tier.color;
+  }
+  return COLOR_TIERS[COLOR_TIERS.length - 1].color;
+}
+
+function updateHeader(modules) {
+  const tb = modules.reduce((s,m)=>s+m.branches, 0);
+  const tbc= modules.reduce((s,m)=>s+m.b_covered,0);
+  const coverage = tb>0 ? tbc/tb*100 : 0;
+
+  const chips = document.querySelectorAll('.chip');
+  const vals  = [
+    [`${tbc}/${tb}`, coverage, covColor(coverage,tb>0)],
+  ];
+  chips.forEach((chip, i) => {
+    if (i < vals.length) {
+      chip.querySelector('.chip-val').textContent  = vals[i][0];
+      chip.querySelector('.chip-fill').style.width = Math.min(100,vals[i][1])+'%';
+      chip.querySelector('.chip-fill').style.background = vals[i][2];
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  D3 + RENDER
+// ═══════════════════════════════════════════════════════════════
+const svg   = d3.select('#chart');
+const ttEl  = document.getElementById('tt');
+const detEl = document.getElementById('detail');
+let W, H, view='modules', currentModule=null, currentModules=[], detailPinned=false;
+
+function resize() {
+  // Measure from #main (always visible) rather than #wrap (starts hidden)
+  const main = document.getElementById('main');
+  const bcH   = document.getElementById('bc').offsetHeight  || 34;
+  const legH  = document.getElementById('leg').offsetHeight || 30;
+  const mainH = main.clientHeight;
+  const mainW = main.clientWidth;
+  W = Math.max(100, mainW - 44);
+  H = Math.max(100, mainH - bcH - legH - 32);
+  svg.attr('width', W).attr('height', H);
+}
+resize();
+window.addEventListener('resize', () => {
+  resize();
+  if (active.size===0) return;
+  view==='modules' ? renderModules(currentModules) : renderFunctions(currentModule);
+});
+
+function positionEl(el, ev, w) {
+  const h=el.offsetHeight||400;
+  let lx=ev.clientX+16, ly=ev.clientY-16;
+  if(lx+w>window.innerWidth -8) lx=ev.clientX-w-16;
+  if(ly+h>window.innerHeight-8) ly=window.innerHeight-h-8;
+  if(ly<8) ly=8;
+  el.style.left=lx+'px'; el.style.top=ly+'px';
+}
+
+// ── Breadcrumb ────────────────────────────────────────────────
+function updateBC() {
+  const el=document.getElementById('bc'); el.innerHTML='';
+  const hint=document.getElementById('view-hint');
+  const root=document.createElement('span');
+  root.className='crumb'+(view==='modules'?' active':'');
+  root.textContent='myproject';
+  if(view!=='modules') root.onclick=()=>{ view='modules'; currentModule=null; detEl.classList.remove('show'); renderModules(currentModules); };
+  el.appendChild(root);
+  if(view==='functions'&&currentModule){
+    const sep=document.createElement('span');sep.className='csep';sep.textContent='/';el.appendChild(sep);
+    const mod=document.createElement('span');mod.className='crumb active';mod.textContent=currentModule.name;el.appendChild(mod);
+  } 
+}
+
+// ── Module tooltip ────────────────────────────────────────────
+function moduleTT(m) {
+  const bc=covColor(m.coverage,m.branches>0);
+  return `
+    <div class="tt-head">
+      <div><div class="tt-fn">${esc(m.name)}</div><div class="tt-path">${m.functions.length} function${m.functions.length!==1?'s':''}</div></div>
+      <div class="tt-badge" style="background:${bc}1a;color:${bc};border:1px solid ${bc}33">${pc(m.coverage)}</div>
+    </div>
+    <div class="tt-grid">
+      <div class="tt-cell"><div class="tt-cl">Branch coverage</div><div class="tt-cv" style="color:${bc}">${pc(m.coverage)}</div><div class="tt-cs">${m.b_covered}/${m.branches} branches</div></div>
+    </div>
+    <div class="tt-bars">
+      <div class="tt-br"><span class="tt-bl">branches</span><span class="tt-bt"><span class="tt-bf" style="width:${Math.min(100,m.coverage)}%;background:${bc}"></span></span><span class="tt-bn">${pc(m.coverage)}</span></div>
+    </div>
+    <div class="tt-hint">↩ click to see ${m.functions.length} function${m.functions.length!==1?'s':''}</div>`;
+}
+
+// End code generate template by Claude on Mar 15, with manual adjustments 
+
+function getLineStatus(func) {
+  const lineStateMap = {};
+  if (func.start_line == null || func.end_line == null) return lineStateMap;
+  
+  const branchCountPerLine = {};   
+  const hitCountPerLine = {};       
+  const hitBranches = new Set(func.hit_branch_ids || []);
+  
+  // Count total and hit branches for each line in function range
+  for (const [branch_id, line_no] of Object.entries(ID_TO_LINE_MAP)) {
+    if (line_no >= func.start_line && line_no <= func.end_line) {
+      branchCountPerLine[line_no] = (branchCountPerLine[line_no] || 0) + 1;
+      
+      if (hitBranches.has(branch_id)) {
+        hitCountPerLine[line_no] = (hitCountPerLine[line_no] || 0) + 1;
+      }
+    }
+  }
+  
+  for (const line_no of Object.keys(branchCountPerLine)) {
+    const totalBranches = branchCountPerLine[line_no];
+    const hitCount = hitCountPerLine[line_no] || 0;
+    
+    if (hitCount === totalBranches) {
+      lineStateMap[line_no] = 'hit';     
+    } else if (hitCount > 0 && hitCount < totalBranches) { 
+      lineStateMap[line_no] = 'implicit';  
+    }
+  }
+  
+  return lineStateMap;
+}
+
+function preRenderFunctionCode(func) {
+  if (func.start_line == null || func.end_line == null) return '';
+  
+  const allBranchLines = new Set(Object.values(ID_TO_LINE_MAP));
+  let codeLines = '';
+  
+  // Build HTML for each line in the function
+  for (let line_no = func.start_line; line_no <= func.end_line; line_no++) {
+    if (PY_CODE[line_no]) {
+      const isBranch = allBranchLines.has(line_no) ? ' miss' : '';  // initialize all branches as a miss
+      codeLines += `<div class="sl${isBranch}" data-line="${line_no}"><div class="sl-n">${line_no}</div><div class="sl-c">${esc(PY_CODE[line_no])}</div></div>`;
+    }
+  }
+  return `<div class="det-src-hdr"><strong>Code</strong></div><div class="det-scroll">${codeLines}</div>`;
+}
+
+function updateLineStatus(func, containerEl) {
+  if (!func.start_line || !func.end_line) return;
+
+  const lineStatuses = getLineStatus(func);
+  
+  for (let line_no = func.start_line; line_no <= func.end_line; line_no++) {
+    const lineEl = containerEl.querySelector(`.sl[data-line="${line_no}"]`);
+    if (lineEl) {
+      const status = lineStatuses[line_no];
+      if (status === 'hit' || status === 'implicit') {
+        lineEl.classList.remove('miss'); 
+        lineEl.classList.add(status);     
+      }
+    }
+  }
+}
+
+// Begin code template generated by Claude on Mar 15, 
+// but with parts that were adjusted manually to fit our requirements.
+// Significant blocks are annotated but some changes are very small, and therefore not annotated
+
+// ── Function detail panel ─────────────────────────────────────
+function functionDetail(f) {
+  const bc=covColor(f.coverage,f.branches>0);
+  const codeSectionHtml = preRenderFunctionCode(f);  
+  
+  return `
+    <div class="det-head">
+      <div><div class="det-fn">${esc(f.name)}</div></div>
+      <div class="det-badge" style="background:${bc}1a;color:${bc};border:1px solid ${bc}33">${pc(f.coverage)}</div>
+    </div>
+    <div class="det-stats">
+      <div class="det-cell"><div class="det-cl">Branch coverage</div><div class="det-cv" style="color:${bc}">${pc(f.coverage)}</div><div class="det-cs">${f.b_covered}/${f.branches} branches</div></div>
+    </div>
+    ${codeSectionHtml}`;
+}
+
+// ── Render helpers ────────────────────────────────────────────
+function drawCells(data, keyFn, fillFn, onMousemove, onMouseleave, onClick) {
+  svg.selectAll('*').remove();
+  const g=svg.selectAll('.node').data(data,keyFn).join('g')
+    .attr('class','node').attr('transform',d=>`translate(${d.x0},${d.y0})`);
+  g.append('rect')
+    .attr('width', d=>Math.max(0,d.x1-d.x0))
+    .attr('height',d=>Math.max(0,d.y1-d.y0))
+    .attr('rx',3).attr('fill',fillFn)
+    .on('mousemove',onMousemove).on('mousemove.pos',onMousemove)
+    .on('mouseleave',onMouseleave).on('click',onClick);
+  return g;
+}
+
+function addLabels(g, nameFn, pctFn, colorFn) {
+  g.each(function(d){
+    const w=d.x1-d.x0, h=d.y1-d.y0;
+    if(w<30||h<18) return;
+    const sel=d3.select(this);
+    const trunc=(s,mx)=>s.length>mx?s.slice(0,mx)+'…':s;
+    const name=nameFn(d), pct=pctFn(d), col=colorFn(d);
+    if(h>38){
+      sel.append('text').attr('class','nlbl').attr('x',w/2).attr('y',h/2-7).attr('text-anchor','middle').style('font-size',Math.min(11,w/8)+'px').text(trunc(name,Math.floor(w/7)));
+      sel.append('text').attr('class','npct').attr('x',w/2).attr('y',h/2+7).attr('text-anchor','middle').text(pct);
+    } else if(h>15&&w>50){
+      sel.append('text').attr('class','nlbl').attr('x',5).attr('y',h/2).style('font-size','9px').text(trunc(name,Math.floor(w/6)));
+    }
+  });
+}
+
+function treemapLayout(children, valueKey='lines') {
+  const hier=d3.hierarchy({name:'root',children}).sum(d=>d[valueKey]||0).sort((a,b)=>b.value-a.value);
+  d3.treemap().size([W,H]).paddingInner(3).paddingOuter(4).round(true)(hier);
+  return hier.leaves();
+}
+
+// ── Module view ───────────────────────────────────────────────
+function renderModules(modules) {
+  view='modules'; currentModules=modules; updateBC();
+  svg.on('click',null);
+  const leaves=treemapLayout(modules, 'size');
+  const g=drawCells(leaves, d=>d.data.name,
+    d=>covColor(d.data.coverage,d.data.branches>0),
+    (ev,d)=>{ ttEl.innerHTML=moduleTT(d.data); ttEl.classList.add('show'); positionEl(ttEl,ev,300); },
+    ()=>ttEl.classList.remove('show'),
+    (ev,d)=>{ ev.stopPropagation(); ttEl.classList.remove('show'); currentModule=d.data; renderFunctions(d.data); }
+  );
+  addLabels(g, d=>d.data.name.split('/').pop(), d=>pc(d.data.coverage), d=>covColor(d.data.coverage,d.data.branches>0));
+}
+
+// ── Function view ─────────────────────────────────────────────
+function renderFunctions(mod) {
+  view='functions'; currentModule=mod; updateBC();
+  detEl.classList.remove('show');
+  detailPinned = false;
+  const leaves=treemapLayout(mod.functions, 'size');
+  const g=drawCells(leaves, d=>d.data.name,
+    d=>covColor(d.data.coverage,d.data.branches>0),
+    (ev,d)=>{ 
+      if (detailPinned) return;
+      detEl.innerHTML=functionDetail(d.data);
+      updateLineStatus(d.data, detEl);
+      currentModule._lastHoveredFunc = d.data;
+      detEl.classList.add('show'); 
+      positionEl(detEl,ev,420); 
+    },
+    ()=>{  
+      if (!detailPinned) {
+        detEl.classList.remove('show');
+      }
+    },
+    (ev,d)=>{  
+      ev.stopPropagation();
+      if (!detailPinned) {
+        detEl.innerHTML=functionDetail(d.data);
+        updateLineStatus(d.data, detEl);
+        currentModule._lastHoveredFunc = d.data;
+        detEl.classList.add('show');
+        positionEl(detEl,ev,420);
+        detailPinned = true;
+      } else {
+        detEl.classList.remove('show');
+        detailPinned = false;
+      }
+    }
+  );
+  addLabels(g, d=>d.data.name, d=>pc(d.data.coverage), d=>covColor(d.data.coverage,d.data.branches>0));
+  svg.on('click',()=>{ view='modules'; currentModule=null; detEl.classList.remove('show'); detailPinned=false; renderModules(currentModules); });
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  BOOT
+// ═══════════════════════════════════════════════════════════════
+
+// Build initial header chips (zero state)
+const hs=document.getElementById('hstats');
+[['branches','—',0]].forEach(([lbl,val])=>{
+  const el=document.createElement('div');el.className='chip';
+  el.innerHTML=`<span class="chip-lbl">${lbl}</span><span class="chip-sep"></span><span class="chip-val">${val}</span><span class="chip-bar"><span class="chip-fill" style="width:0%"></span></span>`;
+  hs.appendChild(el);
+});
+
+// Build color legend from COLOR_TIERS
+const legSqEl = document.getElementById('leg-sq');
+legSqEl.innerHTML = '<span>Square Color Legend:</span>' + COLOR_TIERS.map(t => `<div class="li"><span class="sw" style="background:${t.color}"></span>${t.range}</div>`).join('');
+
+buildSidebar();
+updateBC();
+</script>
+</body>
+</html>
+<!-- End code generate template by Claude on Mar 15, with manual adjustments -->
