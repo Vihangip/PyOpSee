@@ -13,3 +13,4 @@ __pycache__
 test_analysis.csv
 .log
 .DS_Store
+coverage.html
