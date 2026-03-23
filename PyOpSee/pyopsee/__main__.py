@@ -11,7 +11,7 @@ from .ui import ui
 
 def parse_args():
     parser = argparse.ArgumentParser("pyopsee")
-    parser.add_argument("source_file", help="The name of the source file1 under test.", type=str)
+    parser.add_argument("source_file", help="The name of the source file under test.", type=str)
     parser.add_argument("project_dir", help="The name of the directory in project root containing the project to analyze", type=str)
     args = parser.parse_args()
     return args
