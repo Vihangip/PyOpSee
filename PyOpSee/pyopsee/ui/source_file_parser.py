@@ -16,26 +16,15 @@ class SourceFileParser:
         all_functions.extend(module.functions)
         for cls in module.classes:
             all_functions.extend(cls.methods)
-
-        MAX_LINES = 10
         
         for function in all_functions:
             lineno = function.lineno
             end_lineno = function.end_lineno
 
-            if lineno < 1:
-                raise ValueError("Invalid start line no: {lineno}")
+            if lineno < 1 or end_lineno < lineno or end_lineno > total_lines:
+                continue
 
-            if end_lineno < lineno:
-                raise ValueError("Invalid range: {end_lineno} < {lineno}")
-
-            if end_lineno > total_lines:
-                raise ValueError("Invalid end line no: {end_lineno}")
-
-            # Cap the range to MAX_LINES
-            capped_end_lineno = min(end_lineno, lineno + MAX_LINES - 1)
-
-            for line_number in range(lineno, capped_end_lineno + 1):
+            for line_number in range(lineno, end_lineno + 1):
                 line_text = source_lines[line_number - 1].rstrip("\n")
                 parsed_lines[line_number] = line_text
 

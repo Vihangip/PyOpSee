@@ -117,44 +117,6 @@ def test_parse_file_no_duplicate_lines(tmp_path):
         7: "        'exp': datetime.utcnow()",
     }
 
-def test_parse_file_raises_for_invalid_range(tmp_path):
-    file_path = tmp_path / "sample.py"
-    file_path.write_text("def f():\n    pass\n", encoding="utf-8")
-
-    module = Module(
-        name="sample",
-        functions=[Function(name="f", branches=[], lineno=2, end_lineno=1)],
-        classes=[],
-        root_node=Pass(),
-    )
-
-    with pytest.raises(ValueError):
-        SourceFileParser.parse_file(str(file_path), module)
-
-def test_parse_file_raises_for_out_of_bounds_lines(tmp_path):
-    file_path = tmp_path / "sample.py"
-    file_path.write_text("def f():\n    pass\n", encoding="utf-8")
-
-    module_invalid_start = Module(
-        name="sample",
-        functions=[Function(name="f", branches=[], lineno=0, end_lineno=1)],
-        classes=[],
-        root_node=Pass(),
-    )
-
-    module_invalid_end = Module(
-        name="sample",
-        functions=[Function(name="f", branches=[], lineno=1, end_lineno=5)],
-        classes=[],
-        root_node=Pass(),
-    )
-
-    with pytest.raises(ValueError, match="Invalid start line no"):
-        SourceFileParser.parse_file(str(file_path), module_invalid_start)
-
-    with pytest.raises(ValueError, match="Invalid end line no"):
-        SourceFileParser.parse_file(str(file_path), module_invalid_end)
-
 def test_parse_file_with_class_methods(tmp_path):
     file_path = tmp_path / "sample.py"
     file_path.write_text(
@@ -269,52 +231,3 @@ def test_parse_file_with_multiple_classes(tmp_path):
         6: "    def method_b(self):",
         7: "        pass",
     }
-
-
-def test_parse_file_caps_at_max_10_lines(tmp_path):
-    file_path = tmp_path / "sample.py"
-    file_path.write_text(
-        "def long_function():\n"  
-        "    line2\n" 
-        "    line3\n"  
-        "    line4\n"  
-        "    line5\n"  
-        "    line6\n" 
-        "    line7\n" 
-        "    line8\n"  
-        "    line9\n"
-        "    line10\n"
-        "    line11\n"
-        "    line12\n"
-        "    line13\n"
-        "    line14\n"
-        "    line15\n", 
-        encoding="utf-8",
-    )
-
-    module = Module(
-        name="sample",
-        functions=[
-            Function(name="long_function", branches=[], lineno=1, end_lineno=15),
-        ],
-        classes=[],
-        root_node=Pass(),
-    )
-
-    parsed = SourceFileParser.parse_file(str(file_path), module)
-
-    assert parsed == {
-        1: "def long_function():",
-        2: "    line2",
-        3: "    line3",
-        4: "    line4",
-        5: "    line5",
-        6: "    line6",
-        7: "    line7",
-        8: "    line8",
-        9: "    line9",
-        10: "    line10",
-    }
-    
-    assert 11 not in parsed
-    assert 15 not in parsed
