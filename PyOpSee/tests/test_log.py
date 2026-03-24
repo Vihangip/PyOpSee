@@ -22,19 +22,19 @@ def foo(x):
     if x == 0:
         import os
         running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-        with open('{TEST_LOG_PATH}', 'a') as fi:
+        with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
             fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[0]}' + '\\n')
         return 0
     elif x == 1:
         import os
         running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-        with open('{TEST_LOG_PATH}', 'a') as fi:
+        with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
             fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[1]}' + '\\n')
         return 1
     else:
         import os
         running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-        with open('{TEST_LOG_PATH}', 'a') as fi:
+        with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
             fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[2]}' + '\\n')
         return 2
 """
@@ -64,19 +64,19 @@ class MyClass():
         if x == 0:
             import os
             running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-            with open('{TEST_LOG_PATH}', 'a') as fi:
+            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
                 fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[0]}' + '\\n')
             return 0
         elif x == 1:
             import os
             running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-            with open('{TEST_LOG_PATH}', 'a') as fi:
+            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
                 fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[1]}' + '\\n')
             return 1
         else:
             import os
             running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-            with open('{TEST_LOG_PATH}', 'a') as fi:
+            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
                 fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[2]}' + '\\n')
             return 2
 """
@@ -119,19 +119,19 @@ class MyClass():
         if x == 0:
             import os
             running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-            with open('{TEST_LOG_PATH}', 'a') as fi:
+            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
                 fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[0]}' + '\\n')
             return 0
         elif x == 1:
             import os
             running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-            with open('{TEST_LOG_PATH}', 'a') as fi:
+            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
                 fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[1]}' + '\\n')
             return 1
         else:
             import os
             running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-            with open('{TEST_LOG_PATH}', 'a') as fi:
+            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
                 fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[2]}' + '\\n')
             return 2
 
@@ -140,34 +140,34 @@ def bar():
     if y > 4 and y != 10:
         import os
         running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-        with open('{TEST_LOG_PATH}', 'a') as fi:
+        with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
             fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[3]}' + '\\n')
         print('gotcha!')
         return y + 2
     else:
         import os
         running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-        with open('{TEST_LOG_PATH}', 'a') as fi:
+        with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
             fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[4]}' + '\\n')
         
     if y == 12:
         import os
         running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-        with open('{TEST_LOG_PATH}', 'a') as fi:
+        with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
             fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[5]}' + '\\n')
         print('surprise!')
         y = y - 2
     elif y == 23:
         import os
         running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-        with open('{TEST_LOG_PATH}', 'a') as fi:
+        with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
             fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[6]}' + '\\n')
         print('a different branch')
         return y + 5
     else:
         import os
         running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-        with open('{TEST_LOG_PATH}', 'a') as fi:
+        with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
             fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[7]}' + '\\n')
    
 """
@@ -201,43 +201,43 @@ def foo(x):
     if x == 0:
         import os
         running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-        with open('{TEST_LOG_PATH}', 'a') as fi:
+        with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
             fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[0]}' + '\\n')
         
         if callFunction() == 'hello':
             import os
             running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-            with open('{TEST_LOG_PATH}', 'a') as fi:
+            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
                 fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[1]}' + '\\n')
             print('this function exists')
         else:
             import os
             running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-            with open('{TEST_LOG_PATH}', 'a') as fi:
+            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
                 fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[2]}' + '\\n')
     elif x == 1:
         import os
         running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-        with open('{TEST_LOG_PATH}', 'a') as fi:
+        with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
             fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[3]}' + '\\n')
         y = someOtherFunction(x)
         if y < 12 or y >= 18:
             import os
             running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-            with open('{TEST_LOG_PATH}', 'a') as fi:
+            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
                 fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[5]}' + '\\n')
             print('you are approved!')
         else:
             import os
             running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-            with open('{TEST_LOG_PATH}', 'a') as fi:
+            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
                 fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[6]}' + '\\n')
             print('you are NOT allowed!')
         return 1
     else:
         import os
         running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-        with open('{TEST_LOG_PATH}', 'a') as fi:
+        with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
             fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[4]}' + '\\n')
         return 2
 """
@@ -266,25 +266,25 @@ def foo(x):
     for i in range(0, x):
         import os
         running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-        with open('{TEST_LOG_PATH}', 'a') as fi:
+        with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
             fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[0]}' + '\\n')
         print(i)
     
     while x < 10:
         import os
         running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-        with open('{TEST_LOG_PATH}', 'a') as fi:
+        with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
             fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[1]}' + '\\n')
         if x > 5:
             import os
             running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-            with open('{TEST_LOG_PATH}', 'a') as fi:
+            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
                 fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[2]}' + '\\n')
             print("bah")
         else:
             import os
             running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-            with open('{TEST_LOG_PATH}', 'a') as fi:
+            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
                 fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[3]}' + '\\n')
         x = x + 2
 """

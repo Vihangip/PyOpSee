@@ -15,7 +15,7 @@ def add_log(branch: Branch, log_file_path: str):
     code_str = f"""
 import os
 running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-with open('{log_file_path}', 'a') as fi:
+with open('{log_file_path}', 'a', encoding='utf-8') as fi:
     fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch.branch_id}' + '\\n')
     """
     nodes = ast.parse(code_str).body
