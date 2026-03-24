@@ -1,6 +1,4 @@
-import os
 import posixpath
-from pathlib import PureWindowsPath
 
 DEFAULT_TEST_FILE_NAME = "test_source.py"
 DEFAULT_SOURCE_FILE_NAME = "source.py"

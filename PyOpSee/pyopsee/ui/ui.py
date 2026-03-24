@@ -32,12 +32,10 @@ def visualize(module: Module, test_names: list, src_file_path: str):
                                                   json.dumps(parsed_tree_dict.get("functions")))
 
     coverage_html_file_path = posixpath.join(REPO_ROOT, DEFAULT_DEMO_PROJECT_NAME, "coverage.html")
-    print(coverage_html_file_path)
     url = Path(coverage_html_file_path).resolve().as_uri()
 
     with open(coverage_html_file_path, "w+", encoding="utf-8") as f:
         f.write(coverage_template)
-    print(url)
     webbrowser.open_new_tab(
         url)  # TODO determine if we want to print something to user or store coverage html in different spot?
     return
