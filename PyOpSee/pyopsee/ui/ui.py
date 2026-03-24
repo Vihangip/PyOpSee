@@ -1,9 +1,8 @@
 import json
-import os
+import posixpath
 import webbrowser
 from dataclasses import asdict
 from pathlib import Path
-import posixpath
 
 from .project_tree_parser import parse_project_tree
 from .source_file_parser import SourceFileParser
@@ -16,7 +15,8 @@ def visualize(module: Module, test_names: list, src_file_path: str):
     parsed_tests, parsed_tree = parse_project_tree(module, test_names)
     parsed_tree_dict = asdict(parsed_tree)
 
-    parent_dir = posixpath.dirname(__file__.replace("\\", "/").split(":")[-1]) # handles windows paths and replaces them with POSIX-paths
+    parent_dir = posixpath.dirname(
+        __file__.replace("\\", "/").split(":")[-1])  # handles windows paths and replaces them with POSIX-paths
     with open(posixpath.join(parent_dir, "coverage_template.html"), "r", encoding="utf-8") as f:
         coverage_template = f.read()
 
@@ -33,7 +33,7 @@ def visualize(module: Module, test_names: list, src_file_path: str):
 
     coverage_html_file_path = posixpath.join(REPO_ROOT, DEFAULT_DEMO_PROJECT_NAME, "coverage.html")
     print(coverage_html_file_path)
-    url = Path(coverage_html_file_path).resolve()
+    url = Path(coverage_html_file_path).resolve().as_uri()
 
     with open(coverage_html_file_path, "w+", encoding="utf-8") as f:
         f.write(coverage_template)
