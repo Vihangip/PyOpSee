@@ -3,6 +3,7 @@ import os
 import webbrowser
 from dataclasses import asdict
 from pathlib import Path
+import posixpath
 
 from .project_tree_parser import parse_project_tree
 from .source_file_parser import SourceFileParser
@@ -15,8 +16,8 @@ def visualize(module: Module, test_names: list, src_file_path: str):
     parsed_tests, parsed_tree = parse_project_tree(module, test_names)
     parsed_tree_dict = asdict(parsed_tree)
 
-    parent_dir = os.path.dirname(os.path.abspath(__file__))
-    with open(os.path.join(parent_dir, "coverage_template.html"), "r") as f:
+    parent_dir = posixpath.dirname(__file__.replace("\\", "/").split(":")[-1]) # handles windows paths and replaces them with POSIX-paths
+    with open(posixpath.join(parent_dir, "coverage_template.html"), "r", encoding="utf-8") as f:
         coverage_template = f.read()
 
     coverage_template = coverage_template.replace("{PY_CODE_DATA}", json.dumps(parsed_py_code))
@@ -30,12 +31,13 @@ def visualize(module: Module, test_names: list, src_file_path: str):
     coverage_template = coverage_template.replace("{FUNCTIONS_META_DATA}",
                                                   json.dumps(parsed_tree_dict.get("functions")))
 
-    coverage_html_file_path = os.path.join(REPO_ROOT, DEFAULT_DEMO_PROJECT_NAME, "coverage.html")
-    url = 'file://' + coverage_html_file_path
+    coverage_html_file_path = posixpath.join(REPO_ROOT, DEFAULT_DEMO_PROJECT_NAME, "coverage.html")
+    print(coverage_html_file_path)
+    url = Path(coverage_html_file_path).resolve()
 
-    with open(coverage_html_file_path, "w+") as f:
+    with open(coverage_html_file_path, "w+", encoding="utf-8") as f:
         f.write(coverage_template)
-
+    print(url)
     webbrowser.open_new_tab(
         url)  # TODO determine if we want to print something to user or store coverage html in different spot?
     return

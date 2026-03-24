@@ -24,7 +24,7 @@ def foo(x):
     expected_branch_id = str(next(project_tree.branches()).branch_id)
     
     # inject the logs into the project tree
-    add_logs(project_tree, str(log_path))
+    add_logs(project_tree, str(log_path.as_posix()))
     modified_ast = project_tree.root_node
 
     test_code = """
@@ -41,7 +41,7 @@ def test_logs_branch_not_hit():
     (demo_project_dir / test_file_name).write_text(test_code)
 
     # run the tests against the injected source code to create CSV
-    test_runner.run_tests([modified_ast], [source_file_name], demo_project_dir, log_path)
+    test_runner.run_tests([modified_ast], [source_file_name], demo_project_dir, log_path.as_posix())
 
     assert log_path.exists()
     rows = [line.strip() for line in log_path.read_text().splitlines() if line.strip()]
