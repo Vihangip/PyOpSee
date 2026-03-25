@@ -3,6 +3,7 @@ from dataclasses import dataclass, field
 from pyopsee.project_tree import Module, Function
 
 TOP_LEVEL_CLASS_NAME = "Top Level Functions"
+TOP_LEVEL_TEST_NAME = "Top Level Tests"
 
 
 @dataclass
@@ -79,6 +80,9 @@ def _parse_test_data(test_names: list) -> tuple[list, dict[str, str]]:
     test_id = 0
     for test_name in test_names:
         (_, class_name, func_name) = test_name.split("::")
+        if class_name == func_name:
+            # if equal, then the test is top-level and not in a class
+            class_name = TOP_LEVEL_TEST_NAME
         str_test_id = str(test_id)
         test_data.append(ParsedTest(str_test_id, func_name, class_name))
         test_name_to_id[test_name] = str_test_id
