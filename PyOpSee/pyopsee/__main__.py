@@ -1,5 +1,4 @@
 import argparse
-import posixpath
 import time
 from os import path
 
@@ -21,7 +20,7 @@ def main():
     args = parse_args()
     project_path = path.abspath(args.project_dir)
     # add the epoch time (in seconds) to the end of the log
-    log_file_path = posixpath.join(project_path, ".log", f"log_{int(time.time())}.csv")
+    log_file_path = path.join(project_path, ".log", f"log_{int(time.time())}.csv")
 
     # these are currently a list to allow for easy switch to anaylzing entire projects
     source_files = [path.abspath(args.source_file)]
@@ -49,7 +48,7 @@ def main():
     # to pass in a list of project trees
     ui.visualize(project_trees[0],
                  test_names,
-                 str(posixpath.join(project_path, source_files[0])),
+                 str(path.join(project_path, source_files[0])),
                  project_path)
 
 

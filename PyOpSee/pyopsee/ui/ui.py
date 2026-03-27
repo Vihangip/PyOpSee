@@ -1,12 +1,15 @@
 import json
-import posixpath
 import webbrowser
 from dataclasses import asdict
 from pathlib import Path
+import os
 
 from .project_tree_parser import parse_project_tree
 from .source_file_parser import SourceFileParser
 from ..project_tree import Module
+
+TEMPLATE_FILE_NAME = "coverage_template.html"
+COVERAGE_FILE_NAME = "coverage.html"
 
 
 def visualize(module: Module, test_names: list, src_file_path: str, project_root: str):
@@ -14,9 +17,8 @@ def visualize(module: Module, test_names: list, src_file_path: str, project_root
     parsed_tests, parsed_tree = parse_project_tree(module, test_names)
     parsed_tree_dict = asdict(parsed_tree)
 
-    parent_dir = posixpath.dirname(
-        __file__.replace("\\", "/").split(":")[-1])  # handles windows paths and replaces them with POSIX-paths
-    with open(posixpath.join(parent_dir, "coverage_template.html"), "r", encoding="utf-8") as f:
+    parent_dir = os.path.dirname(__file__) 
+    with open(os.path.join(parent_dir, TEMPLATE_FILE_NAME), "r", encoding="utf-8") as f:
         coverage_template = f.read()
 
     coverage_template = coverage_template.replace("{PY_CODE_DATA}", json.dumps(parsed_py_code))
@@ -30,7 +32,7 @@ def visualize(module: Module, test_names: list, src_file_path: str, project_root
     coverage_template = coverage_template.replace("{FUNCTIONS_META_DATA}",
                                                   json.dumps(parsed_tree_dict.get("functions")))
 
-    coverage_html_file_path = posixpath.join(project_root, "coverage.html")
+    coverage_html_file_path = os.path.join(project_root, COVERAGE_FILE_NAME)
     url = Path(coverage_html_file_path).resolve().as_uri()
 
     with open(coverage_html_file_path, "w+", encoding="utf-8") as f:
