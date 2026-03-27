@@ -74,6 +74,6 @@ def test_week_digest_peak_and_medium_band():
     assert digest.peak_load() == 4
     assert digest.load_band() == "medium"
 
-
-def test_week_digest_slack_when_under_target():
-    assert WeekDigest([1, 1]).slack_score(10) == 8
+class TestInClass(): 
+    def test_week_digest_slack_when_under_target(self):
+        assert WeekDigest([1, 1]).slack_score(10) == 8
