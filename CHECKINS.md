@@ -3,6 +3,51 @@ information/details besides what's required for the check-ins that's fine too. M
 to sign off on your check-in each week (before the deadline); typically you should discuss your material with them
 before finalizing it here.
 
+# Project 2 Check-in 5
+
+## Status of final user study; any feedback and changes planned
+The user study has been completed successfully. We performed a task-driven user study, asking a user (i.e. developer familiar with Python) to work with a demo
+project we developed, trying to use our coverage tool to increase the test suite's coverage to 100%.\
+Here are key takeaways and feedback points received:
+- The CLI for how to specify file names/paths was not clear or intuitive.
+- The yellow-coverage metric was confusing.
+   - Calling this "Implicit Else Missed" is confusing, since it could be that the implicit else was tested but the if condition was missed.
+   - There is no way to determine which branch was actually covered under yellow coverage.
+   - Multiple yellows in the same test class is confusing to determine what actual paths/branches were taken by the tests.
+- The ordering of tests in the UI is arbitrary.
+- The user used our UI to filter tests and figure out which ones were redundant for the required coverage.
+  - It would be nice to determine which tests affect which method via the UI.
+ 
+For our plans, we have already addressed the first feedback piint (i.e. CLI) and enhanced it. 
+We also plan to address the issues with the friendliness of yellow coverage.
+The ordering of tests and figuring out via the UI which tests cover which methods is a lower priority and will be looked at only if time allows.
+
+## Plans for final video (possible draft version)
+We don't have yet a concrete plan for a video (i.e. script). But here are some rough outline points to cover in the video:
+- Introduce the problem our analysis is trying to solve, being to clearly and visually determine branch coverage in unit tests.
+  - We can present this from a user perspective of what they would wish to see from our tool.
+- Define the type of program analysis we did.
+  - Dynamic analysis summarized over multiple executions of the code.
+  - Describe how we instrumented the user's source code with logging statements, which allowed for offline analysis (even though it ran immediately in succession after the user's tests).
+- Describe the first user study. How it was conducted, major feedback and results.
+- Describe the implementation process and how the system was modularized.
+- Describe the second user study, including feedback, takeaways and final adjustments.
+- Demo the program using a small demo project.
+  - We can try to increase coverage for an existing test suite, utiliziing our visualization to do so, also showing how the system runs end-to-end in the process. 
+
+## Planned timeline for the remaining days
+In addition to the specified improvements we would liek to implement based on the user study's feedback, the other feature we are prioritizing is support 
+for showing coverage for multiple source code files in the UI (already supported by the backend). \
+With this in mind, here are some dates for our plan: \
+Mar 30: Progress with additional enhancement implementations; Draft a concrete plan for the video; Begin work on documentation. \
+Apr 2: Finish implementation. \
+Apr 4: Finish creating video; Finish docuemntation. \
+Apr 6: Finish editing and finalizaing the video.
+
+## Progress against the timeline planned for your team, including the specific goals you defined (originally as part of Check-in 2) for Check-in 5
+The team is on-track to finish all on time as per the dates specified above. The remaining work deals with last-minute enhancements/fixes, documenation and the video.\
+**TODO: Address specofoc dates from previous milestones**
+
 # Project 2 Check-in 4
 
 ### Status of implementation so far
