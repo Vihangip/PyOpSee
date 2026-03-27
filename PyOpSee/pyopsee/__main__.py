@@ -1,5 +1,5 @@
 import argparse
-import time
+import tempfile
 from os import path
 
 from .log import add_logs
@@ -13,6 +13,7 @@ def parse_args():
     parser.add_argument("project_dir", help="Root directory of the project to analyze", type=str)
     parser.add_argument("source_file", help="Python file to instrument coverage for", type=str)
     args = parser.parse_args()
+    parser.add_help = True
     return args
 
 
@@ -20,9 +21,9 @@ def main():
     args = parse_args()
     project_path = path.abspath(args.project_dir)
     # add the epoch time (in seconds) to the end of the log
-    log_file_path = path.join(project_path, ".log", f"log_{int(time.time())}.csv")
+    log_file = tempfile.NamedTemporaryFile()
 
-    # these are currently a list to allow for easy switch to anaylzing entire projects
+    # these are currently a list to allow for easy switch to analyzing entire projects
     source_files = [path.abspath(args.source_file)]
     project_trees = []
 
@@ -33,15 +34,15 @@ def main():
         # remove the .py suffix for the module name
         project_tree = source_to_project_tree(path.basename(source_file_name).split('.')[0], code_text)
         project_trees.append(project_tree)
-        add_logs(project_tree, log_file_path)
+        add_logs(project_tree, log_file.name)
 
     if len(source_files) != len(project_trees):
         raise RuntimeError("Failed to parse one or more source file into a project tree")
 
-    test_names = run_tests([t.root_node for t in project_trees], source_files, project_path, log_file_path)
+    test_names = run_tests([t.root_node for t in project_trees], source_files, project_path, log_file.name)
 
     for tr in project_trees:
-        populate_project_tree(tr, log_file_path)
+        populate_project_tree(tr, log_file.name)
         prune_project_tree(tr)
 
     # right now the visualization only supports individual project trees, but eventually should be able
