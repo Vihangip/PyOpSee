@@ -49,6 +49,14 @@ The team is on-track to finish all on time as per the dates specified above. The
 
 Our proposed timeline in Check-in 4 put today's status at "Iterate based on bugs, user study feedback", which is exactly where we are.
 
+## TA Feedback
+
+- Tracking coverage of missing "implicit" else branches is a cool feature
+- Guidelines for the video are roughly the same as the previous one
+- Focusing on the user studies is fine for the video, as it will be obvious for the project if it meets the criteria
+- If some parts of the tool are not very intuitive but important, can clarify those
+  - Implicit else missed is not too relevant to highlight.
+
 # Project 2 Check-in 4
 
 ### Status of implementation so far
