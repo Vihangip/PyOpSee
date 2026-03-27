@@ -1,6 +1,6 @@
 import argparse
 import tempfile
-from os import path
+from os import path, urandom
 
 from .log import add_logs
 from .project_tree import source_to_project_tree, prune_project_tree
@@ -20,8 +20,7 @@ def parse_args():
 def main():
     args = parse_args()
     project_path = path.abspath(args.project_dir)
-    # add the epoch time (in seconds) to the end of the log
-    log_file = tempfile.NamedTemporaryFile()
+    log_file_path = path.join(tempfile.gettempdir(), urandom(24).hex())
 
     # these are currently a list to allow for easy switch to analyzing entire projects
     source_files = [path.abspath(args.source_file)]
@@ -34,15 +33,15 @@ def main():
         # remove the .py suffix for the module name
         project_tree = source_to_project_tree(path.basename(source_file_name).split('.')[0], code_text)
         project_trees.append(project_tree)
-        add_logs(project_tree, log_file.name)
+        add_logs(project_tree, log_file_path)
 
     if len(source_files) != len(project_trees):
         raise RuntimeError("Failed to parse one or more source file into a project tree")
 
-    test_names = run_tests([t.root_node for t in project_trees], source_files, project_path, log_file.name)
+    test_names = run_tests([t.root_node for t in project_trees], source_files, project_path, log_file_path)
 
     for tr in project_trees:
-        populate_project_tree(tr, log_file.name)
+        populate_project_tree(tr, log_file_path)
         prune_project_tree(tr)
 
     # right now the visualization only supports individual project trees, but eventually should be able
