@@ -8,10 +8,10 @@ TOP_LEVEL_TEST_NAME = "Top Level Tests"
 
 @dataclass
 class ParsedClass:
-    ''' 
+    """
     size: number of lines of code in non-trivial class methods
     num_branches: number of branches in class (in all methods in class)
-    '''
+    """
     size: int
     num_branches: int
 

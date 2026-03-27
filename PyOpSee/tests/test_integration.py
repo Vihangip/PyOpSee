@@ -1,14 +1,14 @@
-from pyopsee.log import add_logs
 from pyopsee import test_runner
-from pyopsee.constants import DEFAULT_DEMO_PROJECT_NAME
+from pyopsee.log import add_logs
 from pyopsee.project_tree import source_to_project_tree
+
 
 # Begin code written by Cursor on March 17, 2026
 def test_run_tests_with_modified_ast_writes_expected_csv(tmp_path):
     # all of these are dummy paths and are used in the test runner to avoid using real paths
     repo_root = tmp_path / "repo"
-    demo_project_dir = repo_root / DEFAULT_DEMO_PROJECT_NAME
-    source_file_name = "source_under_test.py"
+    demo_project_dir = repo_root / "test_integration"
+    source_file_path = demo_project_dir / "source_under_test.py"
     test_file_name = "test_source_under_test.py"
     log_path = tmp_path / "test_analysis.csv"
 
@@ -22,7 +22,7 @@ def foo(x):
     # create the project tree from the source code
     project_tree = source_to_project_tree("source_under_test", source_code)
     expected_branch_id = str(next(project_tree.branches()).branch_id)
-    
+
     # inject the logs into the project tree
     add_logs(project_tree, str(log_path.as_posix()))
     modified_ast = project_tree.root_node
@@ -41,7 +41,7 @@ def test_logs_branch_not_hit():
     (demo_project_dir / test_file_name).write_text(test_code)
 
     # run the tests against the injected source code to create CSV
-    test_runner.run_tests([modified_ast], [source_file_name], demo_project_dir, log_path.as_posix())
+    test_runner.run_tests([modified_ast], [str(source_file_path)], str(demo_project_dir), log_path.as_posix())
 
     assert log_path.exists()
     rows = [line.strip() for line in log_path.read_text().splitlines() if line.strip()]
