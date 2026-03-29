@@ -38,4 +38,6 @@ def visualize(module: Module, test_names: list, src_file_path: str, project_root
     with open(coverage_html_file_path, "w+", encoding="utf-8") as f:
         f.write(coverage_template)
     webbrowser.open_new_tab(url)
+
+    print("Coverage report generated here:", coverage_html_file_path)
     return
