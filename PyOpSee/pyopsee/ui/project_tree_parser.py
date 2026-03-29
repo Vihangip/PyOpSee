@@ -53,16 +53,6 @@ class ClassCoverage:
 
 
 @dataclass
-class ModuleCoverage:
-    """
-    all_branch_hit_ids: list of branch ids hit in all classes in module TODO confirm these are unique across classes
-    classes: dict mapping class name to list of branch ids hit in that class
-    """
-    all_branch_hit_ids: list[str] = field(default_factory=list)
-    classes: list[ClassCoverage] = field(default_factory=list)
-
-
-@dataclass
 class ParsedTreeCoverage:
     """
     classes: dict mapping class name to ParsedClass data
