@@ -69,15 +69,15 @@ class ParsedTreeCoverage:
     classes: dict mapping unique class name to ParsedClass data where unique class name is <module_name>.<class_name>
     functions: dict mapping unique function name to ParsedFunction data where unique function name is <module_name>.<class_name>.<function_name>
     modules: dict mapping module name to ParsedModule data
-    test_coverage: dict mapping test id to dict mapping class name to ClassCoverage data for that test
-    id_to_line: dict mapping branch id to line number to annotate for that branch (useful for UI parsing with implicit else branches)
+    test_coverage: dict mapping test id to module name to dict mapping class name to ClassCoverage data for that test
+    id_to_line: per module dict mapping branch id to line number to annotate for that branch (useful for UI parsing with implicit else branches)
     implicit_branch_ids: list of branch ids corresponding to implicit else branches
     """
     classes: dict[str, ParsedClass] = field(default_factory=dict)
     functions: dict[str, ParsedFunction] = field(default_factory=dict)
     modules: dict[str, ParsedModule] = field(default_factory=dict)
     test_coverage: dict[str, dict[str, dict[str, ClassCoverage]]] = field(default_factory=dict)
-    id_to_line: dict[str, int] = field(default_factory=dict)
+    id_to_line: dict[str, dict[str, int]] = field(default_factory=dict)
     implicit_branch_ids: list[str] = field(default_factory=list)
 
 
@@ -131,7 +131,7 @@ def _parse_function_coverage(module_name: str, class_name: str, function: Functi
     test_to_branch_ids = dict()
     for branch in function_branches:
         branch_id = branch.branch_id
-        parsed_tree_coverage.id_to_line.setdefault(branch_id, branch.line_to_annotate)
+        parsed_tree_coverage.id_to_line[module_name].setdefault(branch_id, branch.line_to_annotate)
         branch_ids.append(branch_id)
         if branch.is_implicit_else and not (branch_id in parsed_tree_coverage.implicit_branch_ids):
             parsed_tree_coverage.implicit_branch_ids.append(branch_id)
@@ -161,6 +161,7 @@ def _parse_test_coverage_data(project_trees: list[Module], test_name_to_id: dict
     for project_tree in project_trees:
         module_name = project_tree.name
         parsed_tree_coverage.modules[module_name] = ParsedModule(0, 0)
+        parsed_tree_coverage.id_to_line[module_name] = dict()
         if project_tree.functions:  # there are top level functions
             parsed_tree_coverage.classes[f"{module_name}.{TOP_LEVEL_CLASS_NAME}"] = ParsedClass(0, 0)
             for function in project_tree.functions:
