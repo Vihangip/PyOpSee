@@ -31,6 +31,8 @@ def visualize(module: Module, test_names: list, src_file_path: str, project_root
     coverage_template = coverage_template.replace("{CLASSES_META_DATA}", json.dumps(parsed_tree_dict.get("classes")))
     coverage_template = coverage_template.replace("{FUNCTIONS_META_DATA}",
                                                   json.dumps(parsed_tree_dict.get("functions")))
+    coverage_template = coverage_template.replace("{IMPLICIT_BRANCH_ID_DATA}",
+                                                  json.dumps(parsed_tree_dict.get("implicit_branch_ids")))
 
     coverage_html_file_path = os.path.join(project_root, COVERAGE_FILE_NAME)
     url = Path(coverage_html_file_path).resolve().as_uri()
@@ -38,4 +40,6 @@ def visualize(module: Module, test_names: list, src_file_path: str, project_root
     with open(coverage_html_file_path, "w+", encoding="utf-8") as f:
         f.write(coverage_template)
     webbrowser.open_new_tab(url)
+
+    print("Coverage report generated here:", coverage_html_file_path)
     return

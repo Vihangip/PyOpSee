@@ -64,6 +64,7 @@ class ParsedTreeCoverage:
     functions: dict[str, ParsedFunction] = field(default_factory=dict)
     test_coverage: dict[str, dict[str, ClassCoverage]] = field(default_factory=dict)
     id_to_line: dict[str, int] = field(default_factory=dict)
+    implicit_branch_ids: list[str] = field(default_factory=list)
 
 
 def parse_project_tree(project_tree: Module, test_names: list) -> tuple[list[ParsedTest], ParsedTreeCoverage]:
@@ -115,6 +116,8 @@ def _parse_function_coverage(class_name, function: Function, parsed_tree_coverag
         branch_id = branch.branch_id
         parsed_tree_coverage.id_to_line.setdefault(branch_id, branch.line_to_annotate)
         branch_ids.append(branch_id)
+        if branch.is_implicit_else and not (branch_id in parsed_tree_coverage.implicit_branch_ids):
+            parsed_tree_coverage.implicit_branch_ids.append(branch_id)
 
         for test_name in branch.hit_test_names:
             test_id = test_name_to_id[test_name]

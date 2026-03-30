@@ -982,6 +982,7 @@ const FUNCTIONS_META = {FUNCTIONS_META_DATA}
 const TEST_COVERAGE_META = {TEST_COVERAGE_META_DATA}
 const PY_CODE = {PY_CODE_DATA}
 const ID_TO_LINE_MAP = {ID_TO_LINE_MAP_DATA}
+const IMPLICIT_BRANCH_IDS = {IMPLICIT_BRANCH_ID_DATA}
 
 // ═══════════════════════════════════════════════════════════════
 //  MERGE: union per-test coverage using TEST_COVERAGE_META
@@ -1362,29 +1363,40 @@ function getLineStatus(func) {
   const lineStateMap = {};
   if (func.start_line == null || func.end_line == null) return lineStateMap;
   
-  const branchCountPerLine = {};   
-  const hitCountPerLine = {};       
+  const countPerLine = {};       
   const hitBranches = new Set(func.hit_branch_ids || []);
+  const implicitBranches = new Set(IMPLICIT_BRANCH_IDS);
   
   // Count total and hit branches for each line in function range
   for (const [branch_id, line_no] of Object.entries(ID_TO_LINE_MAP)) {
     if (line_no >= func.start_line && line_no <= func.end_line) {
-      branchCountPerLine[line_no] = (branchCountPerLine[line_no] || 0) + 1;
-      
-      if (hitBranches.has(branch_id)) {
-        hitCountPerLine[line_no] = (hitCountPerLine[line_no] || 0) + 1;
+      if (!countPerLine[line_no]) {
+        countPerLine[line_no] = {explicitBranches: 0, explicitHitBranches: 0, implicitBranches:0, implicitHitBranches: 0};
+      }
+      const isImplicit = implicitBranches.has(branch_id);
+      const isHit = hitBranches.has(branch_id);
+
+      if (isImplicit) {
+        countPerLine[line_no].implicitBranches+=1;
+        if (isHit) {
+          countPerLine[line_no].implicitHitBranches+=1;
+        }
+      } else {
+        countPerLine[line_no].explicitBranches+=1;
+        if (isHit) {
+          countPerLine[line_no].explicitHitBranches+=1;
+        }
       }
     }
   }
   
-  for (const line_no of Object.keys(branchCountPerLine)) {
-    const totalBranches = branchCountPerLine[line_no];
-    const hitCount = hitCountPerLine[line_no] || 0;
-    
-    if (hitCount === totalBranches) {
-      lineStateMap[line_no] = 'hit';     
-    } else if (hitCount > 0 && hitCount < totalBranches) { 
-      lineStateMap[line_no] = 'implicit';  
+  for (const line_no of Object.keys(countPerLine)) {
+    const {explicitBranches, explicitHitBranches, implicitBranches, implicitHitBranches} = countPerLine[line_no];
+    if (explicitBranches === explicitHitBranches) {
+      lineStateMap[line_no] = 'hit';
+      if (implicitHitBranches < implicitBranches) { // only yellow IF explicit covered and implicit not covered
+        lineStateMap[line_no] = 'implicit';  
+      }
     }
   }
   
