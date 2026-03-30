@@ -36,11 +36,7 @@ def main():
     project_path = path.abspath(args.project_dir)
     log_file_path = path.join(tempfile.gettempdir(), urandom(24).hex())
 
-    source_files = []
-    for file in glob(path.join(project_path, "**", "*.py"), recursive=True):
-            if is_source_file(file):
-                source_files.append(file)
-
+    source_files = [f for f in glob(path.join(project_path, "**", "*.py"), recursive=True) if is_source_file(f)]
     project_trees = []
 
     # create project trees and inject the logs for each source file under test
