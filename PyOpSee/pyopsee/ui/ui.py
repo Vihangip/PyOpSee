@@ -12,9 +12,12 @@ TEMPLATE_FILE_NAME = "coverage_template.html"
 COVERAGE_FILE_NAME = "coverage.html"
 
 
-def visualize(modules: list[Module], test_names: list, src_file_path: str, project_root: str):
-    for module in modules:
-        parsed_py_code = SourceFileParser.parse_file(src_file_path, module) # TODO vihangi determining how to make this part work
+def visualize(modules: list[Module], test_names: list, src_file_paths: list[str], project_root: str):
+    parsed_py_code = dict()
+    for i, src_file_path in enumerate(src_file_paths):
+        parsed_source_code = SourceFileParser.parse_file(src_file_path, modules[i])
+        parsed_py_code[modules[i].name] = parsed_source_code
+    
     parsed_tests, parsed_tree = parse_project_trees(modules, test_names)
     parsed_tree_dict = asdict(parsed_tree)
 
@@ -36,6 +39,8 @@ def visualize(modules: list[Module], test_names: list, src_file_path: str, proje
                                                   json.dumps(parsed_tree_dict.get("implicit_branch_ids")))
     coverage_template = coverage_template.replace("{MODULES_META_DATA}",
                                                   json.dumps(parsed_tree_dict.get("modules")))
+    coverage_template = coverage_template.replace("{PROJECT_NAME_DATA}", 
+                                                  json.dumps(os.path.basename(project_root)))
 
     coverage_html_file_path = os.path.join(project_root, COVERAGE_FILE_NAME)
     url = Path(coverage_html_file_path).resolve().as_uri()

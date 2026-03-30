@@ -62,12 +62,7 @@ def main():
         populate_project_tree(tr, log_file_path)
         prune_project_tree(tr)
 
-    # right now the visualization only supports individual project trees, but eventually should be able
-    # to pass in a list of project trees
-    ui.visualize(project_trees,
-                 test_names,
-                 str(path.join(project_path, source_files[0])),
-                 project_path)
+    ui.visualize(project_trees, test_names, source_files, project_path)
 
 
 main()

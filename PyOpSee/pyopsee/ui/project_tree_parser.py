@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-
+from os import path
 from pyopsee.project_tree import Module, Function
 
 TOP_LEVEL_CLASS_NAME = "Top Level Functions"
@@ -21,11 +21,9 @@ class ParsedModule:
     """
     size: number of lines of code in non-trivial class methods in module
     num_branches: number of branches in module
-    classes: list of class names within the module TODO confirm whether we should include top level functions as a class name here?
     """
     size: int
     num_branches: int
-    classes: list[str]
 
 
 @dataclass
@@ -52,6 +50,7 @@ class ParsedTest:
     id: int
     name: str
     group: str
+    file_name: str
 
 
 @dataclass
@@ -95,12 +94,12 @@ def _parse_test_data(test_names: list) -> tuple[list, dict[str, str]]:
     test_name_to_id = dict()
     test_id = 0
     for test_name in test_names:
-        (_, class_name, func_name) = test_name.split("::")
+        (file_name, class_name, func_name) = test_name.split("::")
         if class_name == func_name:
             # if equal, then the test is top-level and not in a class
             class_name = TOP_LEVEL_TEST_NAME
         str_test_id = str(test_id)
-        test_data.append(ParsedTest(str_test_id, func_name, class_name))
+        test_data.append(ParsedTest(str_test_id, func_name, class_name, path.basename(file_name)))
         test_name_to_id[test_name] = str_test_id
         test_id += 1
 
@@ -161,17 +160,15 @@ def _parse_test_coverage_data(project_trees: list[Module], test_name_to_id: dict
     parsed_tree_coverage = ParsedTreeCoverage()
     for project_tree in project_trees:
         module_name = project_tree.name
-        parsed_tree_coverage.modules[module_name] = ParsedModule(0, 0, [])
+        parsed_tree_coverage.modules[module_name] = ParsedModule(0, 0)
         if project_tree.functions:  # there are top level functions
             parsed_tree_coverage.classes[f"{module_name}.{TOP_LEVEL_CLASS_NAME}"] = ParsedClass(0, 0)
-            parsed_tree_coverage.modules[module_name].classes.append(TOP_LEVEL_CLASS_NAME)
             for function in project_tree.functions:
                 _parse_function_coverage(module_name, TOP_LEVEL_CLASS_NAME, function, parsed_tree_coverage, test_name_to_id)
 
         for entry in project_tree.classes:
             class_name = entry.name
             parsed_tree_coverage.classes[f"{module_name}.{class_name}"] = ParsedClass(0, 0)
-            parsed_tree_coverage.modules[module_name].classes.append(class_name)
             for function in entry.methods:
                 _parse_function_coverage(module_name, class_name, function, parsed_tree_coverage, test_name_to_id)
 
