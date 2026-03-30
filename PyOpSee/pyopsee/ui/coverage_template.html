@@ -1392,12 +1392,11 @@ function getLineStatus(func) {
   
   for (const line_no of Object.keys(countPerLine)) {
     const {explicitBranches, explicitHitBranches, implicitBranches, implicitHitBranches} = countPerLine[line_no];
-    const explicitCovered = (explicitBranches === explicitHitBranches);
-    if (explicitCovered) {
-      lineStateMap[line_no] = 'hit';     
-    }
-    if (explicitCovered && (implicitHitBranches < implicitBranches)) { // only yellow IF explicit covered and implicit not covered
-      lineStateMap[line_no] = 'implicit';  
+    if (explicitBranches === explicitHitBranches) {
+      lineStateMap[line_no] = 'hit';
+      if (implicitHitBranches < implicitBranches) { // only yellow IF explicit covered and implicit not covered
+        lineStateMap[line_no] = 'implicit';  
+      }
     }
   }
   
