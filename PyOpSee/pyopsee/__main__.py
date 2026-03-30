@@ -46,7 +46,7 @@ def main():
 
     # right now the visualization only supports individual project trees, but eventually should be able
     # to pass in a list of project trees
-    ui.visualize(project_trees[0],
+    ui.visualize(project_trees,
                  test_names,
                  str(path.join(project_path, source_files[0])),
                  project_path)
