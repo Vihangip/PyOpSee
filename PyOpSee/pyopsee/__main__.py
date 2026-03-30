@@ -26,7 +26,6 @@ def is_source_file(path_string: str) -> bool:
 def parse_args():
     parser = argparse.ArgumentParser("pyopsee")
     parser.add_argument("project_dir", help="Root directory of the project to analyze", type=str)
-    # parser.add_argument("source_file", help="Python file to instrument coverage for", type=str)
     args = parser.parse_args()
     parser.add_help = True
     return args
