@@ -1632,14 +1632,6 @@ function renderFunctions(mod) {
     (d) => pc(d.data.coverage),
     (d) => covColor(d.data.coverage)
   );
-  
-  svg.on('click', () => {
-    view = 'modules';
-    currentModule = null;
-    detEl.classList.remove('show');
-    detailPinned = false;
-    renderModules(currentModules);
-  });
 }
 
 // ═══════════════════════════════════════════════════════════════
