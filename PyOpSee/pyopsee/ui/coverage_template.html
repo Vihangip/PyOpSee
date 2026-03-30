@@ -382,17 +382,27 @@
     overflow: hidden;
   }
 
+  /* ── Main bar (breadcrumb + switch) ── */
+  #main-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 34px;
+    border-bottom: 1px solid var(--bdr);
+    background: var(--bg);
+    flex-shrink: 0;
+  }
+
   /* ── Breadcrumb ── */
   #bc {
     display: flex;
     align-items: center;
     padding: 0 22px;
     height: 34px;
-    border-bottom: 1px solid var(--bdr);
-    background: var(--bg);
     flex-shrink: 0;
     overflow-x: auto;
     scrollbar-width: none;
+    flex: 1;
   }
 
   #bc::-webkit-scrollbar {
@@ -920,6 +930,74 @@
   .sl.neu .sl-n {
     border-right-color: transparent;
   }
+
+  /* ── Size toggle switch ── */
+  .switch-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 22px;
+    height: 34px;
+    font-size: 9px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .switch-button-container {
+    position: relative;
+    width: 100px;
+    height: 24px;
+    border: 1px solid var(--bdr2);
+    border-radius: 4px;
+    background: transparent;
+    display: flex;
+    align-items: center;
+  }
+
+  .switch-button-case {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    width: 50%;
+    height: 100%;
+    color: var(--muted);
+    position: relative;
+    border: none;
+    transition: 0.2s ease all;
+    font-family: var(--font);
+    font-size: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    z-index: 1;
+  }
+
+  .switch-button-case:hover {
+    color: var(--bright);
+  }
+
+  .switch-button-case:focus {
+    outline: none;
+  }
+
+  .switch-button-case.active-case {
+    color: #fff;
+  }
+
+  .switch-active {
+    background-color: var(--blue);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 50%;
+    height: 100%;
+    z-index: 0;
+    transition: 0.2s ease-out all;
+    border-radius: 3px;
+  }
 </style>
 </head>
 <body>
@@ -948,7 +1026,17 @@
 
   <!-- ── Main content ── -->
   <div id="main">
-    <div id="bc"></div>
+    <div id="main-bar">
+      <div id="bc"></div>
+      <div class="switch-button">
+        <span>Size by:</span>
+        <div class="switch-button-container">
+          <span class="switch-active"></span>
+          <button class="switch-button-case left active-case">Lines</button>
+          <button class="switch-button-case right">Branches</button>
+        </div>
+      </div>
+    </div>
     <div id="leg-sq"></div>
     <div id="leg">
       <span>Line Color Legend:</span>
@@ -1251,6 +1339,7 @@ let view = 'modules';
 let currentModule = null;
 let currentModules = [];
 let detailPinned = false;
+let sizeBy = 'size';
 
 function resize() {
   // Measure from #main (always visible) rather than #wrap (starts hidden)
@@ -1264,6 +1353,41 @@ function resize() {
   svg.attr('width', W).attr('height', H);
 }
 resize();
+
+// ── Size toggle ────────────────────────────────────────────────
+const switchBtnLeft = document.querySelector('.switch-button-case.left');
+const switchBtnRight = document.querySelector('.switch-button-case.right');
+const switchActive = document.querySelector('.switch-active');
+
+function switchToLines() {
+  switchBtnRight.classList.remove('active-case');
+  switchBtnLeft.classList.add('active-case');
+  switchActive.style.left = '0%';
+  sizeBy = 'size';
+  if (active.size === 0) return;
+  if (view === 'modules') {
+    renderModules(currentModules);
+  } else {
+    renderFunctions(currentModule);
+  }
+}
+
+function switchToBranches() {
+  switchBtnRight.classList.add('active-case');
+  switchBtnLeft.classList.remove('active-case');
+  switchActive.style.left = '50%';
+  sizeBy = 'branches';
+  if (active.size === 0) return;
+  if (view === 'modules') {
+    renderModules(currentModules);
+  } else {
+    renderFunctions(currentModule);
+  }
+}
+
+switchBtnLeft.addEventListener('click', switchToLines);
+switchBtnRight.addEventListener('click', switchToBranches);
+
 window.addEventListener('resize', () => {
   resize();
   if (active.size === 0) {
@@ -1553,7 +1677,7 @@ function renderModules(modules) {
   updateBC();
   svg.on('click', null);
   
-  const leaves = treemapLayout(modules, 'size');
+  const leaves = treemapLayout(modules, sizeBy);
   
   const g = drawCells(
     leaves,
@@ -1589,7 +1713,7 @@ function renderFunctions(mod) {
   detEl.classList.remove('show');
   detailPinned = false;
   
-  const leaves = treemapLayout(mod.functions, 'size');
+  const leaves = treemapLayout(mod.functions, sizeBy);
   
   const g = drawCells(
     leaves,
