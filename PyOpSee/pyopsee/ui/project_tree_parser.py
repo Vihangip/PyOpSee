@@ -144,9 +144,10 @@ def _parse_function_coverage(module_name: str, class_name: str, function: Functi
     test_coverage = parsed_tree_coverage.test_coverage
     for test_id, hit_branch_ids in test_to_branch_ids.items():
         test_coverage.setdefault(test_id, dict())
-        test_coverage[test_id].setdefault(class_name, ClassCoverage())
+        test_coverage[test_id].setdefault(module_name, dict())
+        test_coverage[test_id][module_name].setdefault(class_name, ClassCoverage())
 
-        class_coverage = test_coverage[test_id][class_name]
+        class_coverage = test_coverage[test_id][module_name][class_name]
         class_coverage.all_branch_hit_ids.extend(hit_branch_ids)
         class_coverage.functions.setdefault(function_name, list())
         class_coverage.functions[function_name].extend(hit_branch_ids)
