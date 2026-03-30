@@ -382,17 +382,27 @@
     overflow: hidden;
   }
 
+  /* ── Main bar (breadcrumb + switch) ── */
+  #main-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 34px;
+    border-bottom: 1px solid var(--bdr);
+    background: var(--bg);
+    flex-shrink: 0;
+  }
+
   /* ── Breadcrumb ── */
   #bc {
     display: flex;
     align-items: center;
     padding: 0 22px;
     height: 34px;
-    border-bottom: 1px solid var(--bdr);
-    background: var(--bg);
     flex-shrink: 0;
     overflow-x: auto;
     scrollbar-width: none;
+    flex: 1;
   }
 
   #bc::-webkit-scrollbar {
@@ -420,7 +430,7 @@
   }
 
   .csep {
-    color: var(--bdr2);
+    color: var(--txt);
     padding: 0 3px;
     user-select: none;
     font-size: 13px;
@@ -514,6 +524,8 @@
     stroke-width: 1.5;
     cursor: pointer;
     transition: filter 0.13s;
+    rx: 6;
+    ry: 6;
   }
 
   .node text {
@@ -906,7 +918,6 @@
 
   .sl.miss .sl-c {
     background: rgba(241, 101, 101, 0.07);
-    color: rgba(180, 192, 210, 0.42);
   }
 
   .sl.implicit .sl-n {
@@ -919,6 +930,74 @@
 
   .sl.neu .sl-n {
     border-right-color: transparent;
+  }
+
+  /* ── Size toggle switch ── */
+  .switch-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 22px;
+    height: 34px;
+    font-size: 9px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .switch-button-container {
+    position: relative;
+    width: 100px;
+    height: 24px;
+    border: 1px solid var(--bdr2);
+    border-radius: 4px;
+    background: transparent;
+    display: flex;
+    align-items: center;
+  }
+
+  .switch-button-case {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    width: 50%;
+    height: 100%;
+    color: var(--muted);
+    position: relative;
+    border: none;
+    transition: 0.2s ease all;
+    font-family: var(--font);
+    font-size: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    z-index: 1;
+  }
+
+  .switch-button-case:hover {
+    color: var(--bright);
+  }
+
+  .switch-button-case:focus {
+    outline: none;
+  }
+
+  .switch-button-case.active-case {
+    color: #fff;
+  }
+
+  .switch-active {
+    background-color: var(--blue);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 50%;
+    height: 100%;
+    z-index: 0;
+    transition: 0.2s ease-out all;
+    border-radius: 3px;
   }
 </style>
 </head>
@@ -948,7 +1027,17 @@
 
   <!-- ── Main content ── -->
   <div id="main">
-    <div id="bc"></div>
+    <div id="main-bar">
+      <div id="bc"></div>
+      <div class="switch-button">
+        <span>Size by:</span>
+        <div class="switch-button-container">
+          <span class="switch-active"></span>
+          <button class="switch-button-case left active-case">Lines</button>
+          <button class="switch-button-case right">Branches</button>
+        </div>
+      </div>
+    </div>
     <div id="leg-sq"></div>
     <div id="leg">
       <span>Line Color Legend:</span>
@@ -986,86 +1075,120 @@ const IMPLICIT_BRANCH_IDS = {IMPLICIT_BRANCH_ID_DATA}
 const MODULES_META = {MODULES_META_DATA}
 const PROJECT_NAME = {PROJECT_NAME_DATA}
 
-
 // ═══════════════════════════════════════════════════════════════
 //  MERGE: union per-test coverage using TEST_COVERAGE_META
-//         with sizes from CLASSES_META and FUNCTIONS_META
+//         with sizes from MODULES_META, CLASSES_META and FUNCTIONS_META
 // ═══════════════════════════════════════════════════════════════
 function mergeModules(selectedTestIds) {
   // Build union of branch_hit_ids for each class and function
-  const classUnion = {}; 
+  const classUnion = {};
   const funcUnion = {};
 
   // Calculate coverage for selected tests
   for (const testId of selectedTestIds) {
     const testCov = TEST_COVERAGE_META[testId];
     if (!testCov) continue;
-    
-    for (const [className, classCov] of Object.entries(testCov)) {
-      if (!classUnion[className]) classUnion[className] = new Set();
-      for (const [funcKey, funcCov] of Object.entries(classCov)) {
-        if (funcKey === 'all_branch_hit_ids') {
-          for (const branchId of (funcCov || [])) {
-            classUnion[className].add(branchId);
-          }
-          continue;
-        }
-        if (funcKey === 'functions') { // should always be the case (function is the other key)
-          for (const [funcName, branchIds] of Object.entries(funcCov)) {
-            const fullFuncKey = `${className}.${funcName}`;
-            if (!funcUnion[fullFuncKey]) funcUnion[fullFuncKey] = new Set();
-            for (const branchId of (branchIds || [])) {
-              funcUnion[fullFuncKey].add(branchId);
+
+    for (const [fileKey, fileData] of Object.entries(testCov)) {      
+      for (const [className, classCov] of Object.entries(fileData)) {
+        const uniqueClassName = `${fileKey}.${className}`;
+        if (!classUnion[uniqueClassName]) classUnion[uniqueClassName] = new Set();
+
+        // Collect all branch hits for the class
+        for (const [funcKey, funcCov] of Object.entries(classCov)) {
+          if (funcKey === 'all_branch_hit_ids') {
+            for (const branchId of (funcCov || [])) {
+              classUnion[uniqueClassName].add(branchId);
             }
+            continue;
           }
-          continue;
+        if (funcKey === 'functions') { // should always be the case (function is the other key)
+            for (const [funcName, branchIds] of Object.entries(funcCov)) {
+              const fullFuncKey = `${uniqueClassName}.${funcName}`;
+              if (!funcUnion[fullFuncKey]) funcUnion[fullFuncKey] = new Set();
+              for (const branchId of (branchIds || [])) {
+                funcUnion[fullFuncKey].add(branchId);
+              }
+            }
+            continue;
+          }
         }
       }
     }
   }
 
-  // Build class-level data with sizes and coverage
-  const classes = Object.entries(CLASSES_META).map(([className, meta]) => { // TODO: add toggle between branches and lines for sqaure size
-    const branches = meta.num_branches;
-    const coveredBranches = classUnion[className]?.size || 0;
-    const coverage = branches > 0 ? (coveredBranches / branches) * 100 : 0;
+  // Build module-level data with classes inside
+  const modules = Object.entries(MODULES_META).map(([moduleName, moduleMeta]) => {
+    const branches = moduleMeta.num_branches;
     
-    // Build function-level data 
-    const functions = [];
-    for (const [funcKey, funcMeta] of Object.entries(FUNCTIONS_META)) {
-      if (!funcKey.startsWith(className + '.')) continue;
-      
-      const funcName = funcKey.substring(className.length + 1);
-      const branchSet = funcUnion[funcKey] || new Set();
-      
-      const funcBranches = funcMeta.num_branches;
-      const funcCovered = branchSet.size;
-      const funcCoverage = funcBranches > 0 ? (funcCovered / funcBranches) * 100 : 0;
-      
-      functions.push({
-        name: funcName,
-        key: funcKey,
-        size: funcMeta.size,
-        branches: funcBranches,
-        b_covered: funcCovered,
-        coverage: funcCoverage,
-        hit_branch_ids: Array.from(branchSet),
-        start_line: funcMeta.start_line,
-        end_line: funcMeta.end_line,
-      });
+    const moduleUnion = new Set();
+    for (const [className, branchSet] of Object.entries(classUnion)) {
+      if (className.startsWith(moduleName + '.')) {
+        for (const branchId of branchSet) {
+          moduleUnion.add(branchId);
+        }
+      }
     }
     
+    const coveredBranches = moduleUnion.size;
+    const coverage = branches > 0 ? (coveredBranches / branches) * 100 : 0;
+
+    // Build class-level data per module
+    const classes = [];
+    for (const [classKey, classMeta] of Object.entries(CLASSES_META)) {
+      if (!classKey.startsWith(moduleName + '.')) continue;
+
+      const classBranches = classMeta.num_branches;
+      const classCovered = classUnion[classKey]?.size || 0;
+      const classCoverage = classBranches > 0 ? (classCovered / classBranches) * 100 : 0;
+
+      // Build function-level data per class
+      const functions = [];
+      for (const [funcKey, funcMeta] of Object.entries(FUNCTIONS_META)) {
+        if (!funcKey.startsWith(classKey + '.')) continue;
+
+        const funcName = funcKey.substring(classKey.length + 1);
+        const branchSet = funcUnion[funcKey] || new Set();
+
+        const funcBranches = funcMeta.num_branches;
+        const funcCovered = branchSet.size;
+        const funcCoverage = funcBranches > 0 ? (funcCovered / funcBranches) * 100 : 0;
+
+        functions.push({
+          name: funcName,
+          size: funcMeta.size,
+          branches: funcBranches,
+          b_covered: funcCovered,
+          coverage: funcCoverage,
+          hit_branch_ids: Array.from(branchSet),
+          start_line: funcMeta.start_line,
+          end_line: funcMeta.end_line,
+          fileName: moduleName,
+        });
+      }
+
+      classes.push({
+        name: classKey.substring(moduleName.length + 1),
+        size: classMeta.size,
+        branches: classBranches,
+        b_covered: classCovered,
+        coverage: classCoverage,
+        functions: functions,
+        fileName: moduleName,
+      });
+    }
+
     return {
-      name: className,
-      size: meta.size,
+      name: moduleName + ".py",
+      size: moduleMeta.size,
       branches: branches,
       b_covered: coveredBranches,
       coverage: coverage,
-      functions: functions,
+      classes: classes,
     };
   });
-  
-  return classes;
+
+  return modules;
 }
 
 // Begin code template generated by Claude on Mar 15, 
@@ -1173,13 +1296,17 @@ function applySelection() {
     showEmpty(true);
   } else {
     showEmpty(false);
-    const shouldRenderFunctions = view === 'functions' && currentModule;
-    if (shouldRenderFunctions) {
-      const foundModule = merged.find((m) => m.name === currentModule.name);
-      const moduleToRender = foundModule || merged[0];
-      renderFunctions(moduleToRender);
+    if (view === 'functions' && currentFileModule && currentClassModule) {
+      const foundFileModule = merged.find((m) => m.name === currentFileModule.name);
+      const foundClassModule = foundFileModule?.classes.find((c) => c.name === currentClassModule.name);
+      if (foundClassModule) renderFunctions(foundClassModule);
+      else renderFileModules(merged);
+    } else if (view === 'classes' && currentFileModule) {
+      const foundFileModule = merged.find((m) => m.name === currentFileModule.name);
+      if (foundFileModule) renderClasses(foundFileModule);
+      else renderFileModules(merged);
     } else {
-      renderModules(merged);
+      renderFileModules(merged);
     }
   }
 }
@@ -1250,10 +1377,12 @@ const svg   = d3.select('#chart');
 const ttEl  = document.getElementById('tt');
 const detEl = document.getElementById('detail');
 let W, H;
-let view = 'modules';
-let currentModule = null;
+let view = 'files';
+let currentFileModule = null;
+let currentClassModule = null;
 let currentModules = [];
 let detailPinned = false;
+let sizeBy = 'size';
 
 function resize() {
   // Measure from #main (always visible) rather than #wrap (starts hidden)
@@ -1267,16 +1396,43 @@ function resize() {
   svg.attr('width', W).attr('height', H);
 }
 resize();
+
+// ── Size toggle ────────────────────────────────────────────────
+const switchBtnLeft = document.querySelector('.switch-button-case.left');
+const switchBtnRight = document.querySelector('.switch-button-case.right');
+const switchActive = document.querySelector('.switch-active');
+
+function switchToLines() {
+  switchBtnRight.classList.remove('active-case');
+  switchBtnLeft.classList.add('active-case');
+  switchActive.style.left = '0%';
+  sizeBy = 'size';
+  if (active.size === 0) return;
+  if (view === 'files') renderFileModules(currentModules);
+  else if (view === 'classes') renderClasses(currentFileModule);
+  else renderFunctions(currentClassModule);
+}
+
+function switchToBranches() {
+  switchBtnRight.classList.add('active-case');
+  switchBtnLeft.classList.remove('active-case');
+  switchActive.style.left = '50%';
+  sizeBy = 'branches';
+  if (active.size === 0) return;
+  if (view === 'files') renderFileModules(currentModules);
+  else if (view === 'classes') renderClasses(currentFileModule);
+  else renderFunctions(currentClassModule);
+}
+
+switchBtnLeft.addEventListener('click', switchToLines);
+switchBtnRight.addEventListener('click', switchToBranches);
+
 window.addEventListener('resize', () => {
   resize();
-  if (active.size === 0) {
-    return;
-  }
-  if (view === 'modules') {
-    renderModules(currentModules);
-  } else {
-    renderFunctions(currentModule);
-  }
+  if (active.size === 0) return;
+  if (view === 'files') renderFileModules(currentModules);
+  else if (view === 'classes') renderClasses(currentFileModule);
+  else renderFunctions(currentClassModule);
 });
 
 function positionEl(el, ev, w) {
@@ -1302,44 +1458,65 @@ function positionEl(el, ev, w) {
 function updateBC() {
   const el = document.getElementById('bc');
   el.innerHTML = '';
-  const hint = document.getElementById('view-hint');
   const root = document.createElement('span');
-  root.className = 'crumb' + (view === 'modules' ? ' active' : '');
-  root.textContent = 'myproject';
-  if (view !== 'modules') {
+  root.className = 'crumb' + (view === 'files' ? ' active' : '');
+  root.textContent = PROJECT_NAME;
+  if (view !== 'files') {
     root.onclick = () => {
-      view = 'modules';
-      currentModule = null;
+      view = 'files';
+      currentFileModule = null;
+      currentClassModule = null;
       detEl.classList.remove('show');
-      renderModules(currentModules);
+      renderFileModules(currentModules);
     };
   }
   el.appendChild(root);
-  if (view === 'functions' && currentModule) {
-    const sep = document.createElement('span');
-    sep.className = 'csep';
-    sep.textContent = '/';
-    el.appendChild(sep);
 
-    const mod = document.createElement('span');
-    mod.className = 'crumb active';
-    mod.textContent = currentModule.name;
-    el.appendChild(mod);
+  if ((view === 'classes' || view === 'functions') && currentFileModule) {
+    const sep1 = document.createElement('span');
+    sep1.className = 'csep';
+    sep1.textContent = '/';
+    el.appendChild(sep1);
+
+    const file = document.createElement('span');
+    file.className = 'crumb' + (view === 'classes' ? ' active' : '');
+    file.textContent = currentFileModule.name;
+    if (view !== 'classes') {
+      file.onclick = () => {
+        view = 'classes';
+        currentClassModule = null;
+        detEl.classList.remove('show');
+        renderClasses(currentFileModule);
+      };
+    }
+    el.appendChild(file);
+  }
+
+  if (view === 'functions' && currentClassModule) {
+    const sep2 = document.createElement('span');
+    sep2.className = 'csep';
+    sep2.textContent = '/';
+    el.appendChild(sep2);
+
+    const cls = document.createElement('span');
+    cls.className = 'crumb active';
+    cls.textContent = currentClassModule.name;
+    el.appendChild(cls);
   }
 }
 
-// ── Module tooltip ────────────────────────────────────────────
-function moduleTT(m) {
+// ── File tooltip ────────────────────────────────────────────
+function fileModuleTT(m) {
   const bc = covColor(m.coverage);
-  const funcCount = m.functions.length;
-  const pluralS = funcCount !== 1 ? 's' : '';
+  const classCount = m.classes.length;
+  const pluralS = classCount !== 1 ? 's' : '';
   const width = Math.min(100, m.coverage);
   
   return `
     <div class="tt-head">
       <div>
         <div class="tt-fn">${esc(m.name)}</div>
-        <div class="tt-path">${funcCount} function${pluralS}</div>
+        <div class="tt-path">${classCount} class${pluralS}</div>
       </div>
       <div class="tt-badge" style="background: ${bc}1a; color: ${bc}; border: 1px solid ${bc}33;">${pc(m.coverage)}</div>
     </div>
@@ -1357,6 +1534,38 @@ function moduleTT(m) {
         <span class="tt-bn">${pc(m.coverage)}</span>
       </div>
     </div>
+    <div class="tt-hint">↩ click to see ${classCount} class${pluralS}</div>`;
+}
+
+// ── Class tooltip ────────────────────────────────────────────
+function classTT(c) {
+  const bc = covColor(c.coverage);
+  const funcCount = c.functions.length;
+  const pluralS = funcCount !== 1 ? 's' : '';
+  const width = Math.min(100, c.coverage);
+  
+  return `
+    <div class="tt-head">
+      <div>
+        <div class="tt-fn">${esc(c.name)}</div>
+        <div class="tt-path">${funcCount} function${pluralS}</div>
+      </div>
+      <div class="tt-badge" style="background: ${bc}1a; color: ${bc}; border: 1px solid ${bc}33;">${pc(c.coverage)}</div>
+    </div>
+    <div class="tt-grid">
+      <div class="tt-cell">
+        <div class="tt-cl">Branch coverage</div>
+        <div class="tt-cv" style="color: ${bc};">${pc(c.coverage)}</div>
+        <div class="tt-cs">${c.b_covered}/${c.branches} branches</div>
+      </div>
+    </div>
+    <div class="tt-bars">
+      <div class="tt-br">
+        <span class="tt-bl">branches</span>
+        <span class="tt-bt"><span class="tt-bf" style="width: ${width}%; background: ${bc};"></span></span>
+        <span class="tt-bn">${pc(c.coverage)}</span>
+      </div>
+    </div>
     <div class="tt-hint">↩ click to see ${funcCount} function${pluralS}</div>`;
 }
 
@@ -1371,7 +1580,7 @@ function getLineStatus(func) {
   const implicitBranches = new Set(IMPLICIT_BRANCH_IDS);
   
   // Count total and hit branches for each line in function range
-  for (const [branch_id, line_no] of Object.entries(ID_TO_LINE_MAP)) {
+  for (const [branch_id, line_no] of Object.entries(ID_TO_LINE_MAP[func.fileName])) {
     if (line_no >= func.start_line && line_no <= func.end_line) {
       if (!countPerLine[line_no]) {
         countPerLine[line_no] = {explicitBranches: 0, explicitHitBranches: 0, implicitBranches:0, implicitHitBranches: 0};
@@ -1409,14 +1618,15 @@ function getLineStatus(func) {
 function preRenderFunctionCode(func) {
   if (func.start_line == null || func.end_line == null) return '';
   
-  const allBranchLines = new Set(Object.values(ID_TO_LINE_MAP));
+  const moduleCode = PY_CODE[func.fileName] || {};
+  const allBranchLines = new Set(Object.values(ID_TO_LINE_MAP[func.fileName]));
   let codeLines = '';
   
   // Build HTML for each line in the function
   for (let line_no = func.start_line; line_no <= func.end_line; line_no++) {
-    if (PY_CODE[line_no]) {
-      const isBranch = allBranchLines.has(line_no) ? ' miss' : '';  // initialize all branches as a miss
-      codeLines += `<div class="sl${isBranch}" data-line="${line_no}"><div class="sl-n">${line_no}</div><div class="sl-c">${esc(PY_CODE[line_no])}</div></div>`;
+    if (moduleCode[line_no]) {
+      const isBranch = allBranchLines.has(line_no) ? ' miss' : '';
+      codeLines += `<div class="sl${isBranch}" data-line="${line_no}"><div class="sl-n">${line_no}</div><div class="sl-c">${esc(moduleCode[line_no])}</div></div>`;
     }
   }
   return `<div class="det-src-hdr"><strong>Code</strong></div><div class="det-scroll">${codeLines}</div>`;
@@ -1549,21 +1759,23 @@ function treemapLayout(children, valueKey = 'lines') {
   return hier.leaves();
 }
 
-// ── Module view ───────────────────────────────────────────────
-function renderModules(modules) {
-  view = 'modules';
+// ── File modules view ─────────────────────────────────────────────
+function renderFileModules(modules) {
+  view = 'files';
   currentModules = modules;
+  currentFileModule = null;
+  currentClassModule = null;
   updateBC();
   svg.on('click', null);
   
-  const leaves = treemapLayout(modules, 'size');
+  const leaves = treemapLayout(modules, sizeBy);
   
   const g = drawCells(
     leaves,
     (d) => d.data.name,
     (d) => covColor(d.data.coverage),
     (ev, d) => {
-      ttEl.innerHTML = moduleTT(d.data);
+      ttEl.innerHTML = fileModuleTT(d.data);
       ttEl.classList.add('show');
       positionEl(ttEl, ev, 300);
     },
@@ -1571,8 +1783,8 @@ function renderModules(modules) {
     (ev, d) => {
       ev.stopPropagation();
       ttEl.classList.remove('show');
-      currentModule = d.data;
-      renderFunctions(d.data);
+      currentFileModule = d.data;
+      renderClasses(d.data);
     }
   );
   
@@ -1584,27 +1796,61 @@ function renderModules(modules) {
   );
 }
 
-// ── Function view ─────────────────────────────────────────────
-function renderFunctions(mod) {
-  view = 'functions';
-  currentModule = mod;
+// ── Classes view ─────────────────────────────────────────────
+function renderClasses(fileModule) {
+  view = 'classes';
+  currentFileModule = fileModule;
+  currentClassModule = null;
   updateBC();
   detEl.classList.remove('show');
   detailPinned = false;
   
-  const leaves = treemapLayout(mod.functions, 'size');
+  const leaves = treemapLayout(fileModule.classes, sizeBy);
   
   const g = drawCells(
     leaves,
     (d) => d.data.name,
     (d) => covColor(d.data.coverage),
     (ev, d) => {
-      if (detailPinned) {
-        return;
-      }
+      ttEl.innerHTML = classTT(d.data);
+      ttEl.classList.add('show');
+      positionEl(ttEl, ev, 300);
+    },
+    () => ttEl.classList.remove('show'),
+    (ev, d) => {
+      ev.stopPropagation();
+      ttEl.classList.remove('show');
+      currentClassModule = d.data;
+      renderFunctions(d.data);
+    }
+  );
+  
+  addLabels(
+    g,
+    (d) => d.data.name,
+    (d) => pc(d.data.coverage),
+    (d) => covColor(d.data.coverage)
+  );
+}
+
+// ── Functions view ─────────────────────────────────────────────
+function renderFunctions(classModule) {
+  view = 'functions';
+  currentClassModule = classModule;
+  updateBC();
+  detEl.classList.remove('show');
+  detailPinned = false;
+  
+  const leaves = treemapLayout(classModule.functions, sizeBy);
+  
+  const g = drawCells(
+    leaves,
+    (d) => d.data.name,
+    (d) => covColor(d.data.coverage),
+    (ev, d) => {
+      if (detailPinned) return;
       detEl.innerHTML = functionDetail(d.data);
       updateLineStatus(d.data, detEl);
-      currentModule._lastHoveredFunc = d.data;
       detEl.classList.add('show');
       positionEl(detEl, ev, 420);
     },
@@ -1618,7 +1864,6 @@ function renderFunctions(mod) {
       if (!detailPinned) {
         detEl.innerHTML = functionDetail(d.data);
         updateLineStatus(d.data, detEl);
-        currentModule._lastHoveredFunc = d.data;
         detEl.classList.add('show');
         positionEl(detEl, ev, 420);
         detailPinned = true;
@@ -1635,14 +1880,6 @@ function renderFunctions(mod) {
     (d) => pc(d.data.coverage),
     (d) => covColor(d.data.coverage)
   );
-  
-  svg.on('click', () => {
-    view = 'modules';
-    currentModule = null;
-    detEl.classList.remove('show');
-    detailPinned = false;
-    renderModules(currentModules);
-  });
 }
 
 // ═══════════════════════════════════════════════════════════════
