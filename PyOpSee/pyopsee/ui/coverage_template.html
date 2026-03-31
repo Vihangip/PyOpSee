@@ -22,6 +22,7 @@
     --amber: #f5a623;
     --red: #f16565;
     --blue: #5b9cf6;
+    --blue-rgb: 91, 156, 246;
     --font: 'JetBrains Mono', monospace;
     --ui: 'Syne', sans-serif;
     --sidebar-w: 240px;
@@ -237,7 +238,7 @@
     background: #4a8ae0;
   }
 
-  .sb-list {
+  .tests-list {
     overflow-y: auto;
     flex: 1;
     padding: 6px 0;
@@ -245,76 +246,130 @@
     scrollbar-color: var(--bdr2) transparent;
   }
 
-  .sb-list::-webkit-scrollbar {
+  .tests-list::-webkit-scrollbar {
     width: 3px;
   }
 
-  .sb-list::-webkit-scrollbar-thumb {
+  .tests-list::-webkit-scrollbar-thumb {
     background: var(--bdr2);
     border-radius: 2px;
   }
 
-  .sb-group {
-    margin-bottom: 2px;
+  .test-file {
+    padding-top: 4px;
+    padding-bottom: 4px;
+    border-bottom: #e2e8f4 dashed 1px;
   }
 
-  .sb-group-hdr {
-    padding: 4px 14px 3px;
-    font-size: 9px;
-    color: var(--muted);
-    /* text-transform: uppercase; */
-    letter-spacing: 0.8px;
-    font-weight: 600;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    user-select: none;
+  .test-file-content {
+    margin-left: 4px;
   }
 
-  .sb-group-hdr:hover {
-    color: var(--txt);
-  }
-
-  .sb-group-arrow {
-    font-size: 8px;
-    transition: transform 0.15s;
-    display: inline-block;
-  }
-
-  .sb-group.collapsed .sb-group-arrow {
-    transform: rotate(-90deg);
-  }
-
-  .sb-group.collapsed .sb-group-items {
+  .test-file.collapsed .test-file-content {
     display: none;
   }
 
-  .sb-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 5px 14px 5px 22px;
-    cursor: pointer;
-    transition: background 0.1s;
-    user-select: none;
-    border-left: 2px solid transparent;
+  .arrow {
+    font-size: 8px;
+    transition: transform 0.15s;
+    display: inline-block;
+    margin-left: auto;
+    flex-shrink: 0;
+    transform: rotate(180deg);
   }
 
-  .sb-item:hover {
+  .test-group.collapsed .arrow,
+  .test-file.collapsed .arrow {
+    transform: rotate(0deg);
+  }
+
+  .test-group {
+    margin-bottom: 5px;
+  }
+
+  .test-group-items {
+    margin-left: 8px;
+  }
+
+  .test-group.collapsed .test-group-items {
+    display: none;
+  }
+
+  .test-file-row,
+  .test-group-row,
+  .test-item {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    border-left: 2px solid transparent;
+    color: var(--txt);
+    font-size: 9px;
+    transition: background 0.1s, border-color 0.1s, color 0.1s;
+  }
+
+  .test-file-row,
+  .test-group-row {
+    gap: 5px;
+  }
+
+  .test-item {
+    gap: 8px;
+    padding: 5px 14px 5px 22px;
+  }
+
+  .test-file-row {
+    padding: 6px 10px 5px;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.2rem;
+  }
+
+  .test-group-row {
+    padding: 4px 14px 3px;
+  }
+
+  .test-file-row:hover,
+  .test-group-row:hover {
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .test-item:hover {
     background: rgba(255, 255, 255, 0.04);
   }
 
-  .sb-item.selected {
-    background: rgba(91, 156, 246, 0.08);
-    border-left-color: var(--blue);
-  }
-
-  .sb-item.selected .sb-item-name {
+  /*  Selection */
+  .test-file-row.test-file-checked,
+  .test-file-row.test-file-indeterminate,
+  .test-group-row.test-group-checked,
+  .test-group-row.test-group-indeterminate,
+  .test-item.selected {
     color: var(--bright);
   }
 
-  .sb-check {
+  .test-item-name {
+    font-size: 10px;
+    color: var(--muted);
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: color 0.12s;
+  }
+
+  .test-item.selected .test-item-name {
+    color: var(--bright);
+  }
+
+  .test-file-label,
+  .test-group-label {
+    flex: 1;
+    user-select: none;
+  }
+
+  /* Checkbox */
+  .check-box {
     width: 13px;
     height: 13px;
     border-radius: 3px;
@@ -327,34 +382,48 @@
     transition: all 0.12s;
   }
 
-  .sb-item.selected .sb-check {
-    background: var(--blue);
-    border-color: var(--blue);
-  }
-
-  .sb-check-tick {
+  .check-box-tick {
     color: #fff;
     font-size: 9px;
     font-weight: 700;
     display: none;
   }
 
-  .sb-item.selected .sb-check-tick {
+  .check-box-dash {
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    display: none;
+  }
+
+  .test-file-row.test-file-checked .check-box,
+  .test-file-row.test-file-indeterminate .check-box,
+  .test-group-row.test-group-checked .check-box,
+  .test-group-row.test-group-indeterminate .check-box,
+  .test-item.selected .check-box {
+    background: var(--blue);
+    border-color: var(--blue);
+  }
+
+  .test-file-row.test-file-checked .check-box-tick,
+  .test-file-row.test-file-indeterminate .check-box-tick,
+  .test-group-row.test-group-checked .check-box-tick,
+  .test-group-row.test-group-indeterminate .check-box-tick,
+  .test-item.selected .check-box-tick {
     display: block;
   }
 
-  .sb-item-name {
-    font-size: 10px;
-    color: var(--muted);
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    transition: color 0.12s;
+  .test-file-row.test-file-indeterminate .check-box-dash,
+  .test-group-row.test-group-indeterminate .check-box-dash {
+    display: block;
   }
 
-  .sb-item-fill {
+  .test-file-row.test-file-indeterminate .check-box-tick,
+  .test-group-row.test-group-indeterminate .check-box-tick {
+    display: none;
+  }
+
+  .test-item-fill {
     height: 100%;
     border-radius: 2px;
   }
@@ -368,7 +437,7 @@
     text-align: center;
   }
 
-  #sel-count {
+  #select-count {
     color: var(--blue);
     font-weight: 600;
   }
@@ -1019,10 +1088,9 @@
     <div class="sb-actions">
       <button class="sb-btn" id="btn-none">None</button>
       <button class="sb-btn" id="btn-all">All</button>
-      <button class="sb-btn primary" id="btn-apply">Apply</button>
     </div>
-    <div class="sb-list" id="sb-list"></div>
-    <div class="sb-footer"><span id="sel-count">0</span> tests selected</div>
+    <div class="tests-list" id="tests-list"></div>
+    <div class="sb-footer"><span id="select-count">0</span> tests selected</div>
   </div>
 
   <!-- ── Main content ── -->
@@ -1047,7 +1115,7 @@
     </div>
     <div id="empty" class="show">
       <div class="em-icon">◫</div>
-      <div class="em-msg">No tests selected.<br>Pick tests from the sidebar and click <strong>Apply</strong>.</div>
+      <div class="em-msg">No tests selected.<br>Select tests from the sidebar to see coverage.</div>
     </div>
     <div id="wrap" style="display: none;">
       <svg id="chart"></svg>
@@ -1199,11 +1267,10 @@ function mergeModules(selectedTestIds) {
 // ═══════════════════════════════════════════════════════════════
 //  SIDEBAR
 // ═══════════════════════════════════════════════════════════════
-const pending = new Set();   // staged selection (not yet applied)
-let   active  = new Set();   // currently rendered selection
+let selectedTests = new Set();   // current test selection
 
 function buildSidebar() {
-  const list = document.getElementById('sb-list');
+  const list = document.getElementById('tests-list');
   list.innerHTML = '';
   
   // Group by file_name
@@ -1216,16 +1283,50 @@ function buildSidebar() {
   
   for (const [fileName, testsInFile] of Object.entries(files)) {
     const fileDiv = document.createElement('div');
-    fileDiv.className = 'sb-file';
+    fileDiv.className = 'test-file';
     fileDiv.dataset.file = fileName;
     
-    const fileHdr = document.createElement('div');
-    fileHdr.className = 'sb-file-hdr';
-    fileHdr.innerHTML = `<span class="sb-file-arrow">▾</span>${fileName}`;
-    fileHdr.onclick = () => { fileDiv.classList.toggle('collapsed'); };
+    const fileRow = document.createElement('div');
+    fileRow.className = 'test-file-row';
+    fileRow.dataset.file = fileName;
+    fileRow.onclick = () => {
+      fileDiv.classList.toggle('collapsed');
+    };
+    
+    const fileArrow = document.createElement('span');
+    fileArrow.className = 'arrow';
+    fileArrow.textContent = '▼';
+    
+    const fileCheckBox = document.createElement('span');
+    fileCheckBox.className = 'check-box';
+
+    const fileCheckTick = document.createElement('span');
+    fileCheckTick.className = 'check-box-tick';
+    fileCheckTick.textContent = '✓';
+    fileCheckBox.appendChild(fileCheckTick);
+
+    const fileCheckDash = document.createElement('span');
+    fileCheckDash.className = 'check-box-dash';
+    fileCheckDash.textContent = '−';
+    fileCheckBox.appendChild(fileCheckDash);
+
+    fileCheckBox.style.cursor = 'pointer';
+    fileCheckBox.onclick = (e) => {
+      e.stopPropagation();
+      const isChecked = fileRow.classList.contains('test-file-checked');
+      toggleFileSelection(fileName, !isChecked, testsInFile);
+    };
+    
+    const fileLabel = document.createElement('span');
+    fileLabel.className = 'test-file-label';
+    fileLabel.textContent = fileName;
+    
+    fileRow.appendChild(fileCheckBox);
+    fileRow.appendChild(fileLabel);
+    fileRow.appendChild(fileArrow);
     
     const fileContent = document.createElement('div');
-    fileContent.className = 'sb-file-content';
+    fileContent.className = 'test-file-content';
     
     // Group by group within file
     const groupsByFile = {};
@@ -1235,77 +1336,175 @@ function buildSidebar() {
     }
     for (const [group, tests] of Object.entries(groupsByFile)) {
       const gDiv = document.createElement('div');
-      gDiv.className = 'sb-group';
+      gDiv.className = 'test-group';
       gDiv.dataset.group = group;
       
-      const hdr = document.createElement('div');
-      hdr.className = 'sb-group-hdr';
-      hdr.innerHTML = `<span class="sb-group-arrow">▾</span>${group}`;
-      hdr.onclick = () => { gDiv.classList.toggle('collapsed'); };
+      const groupRow = document.createElement('div');
+      groupRow.className = 'test-group-row';
+      groupRow.dataset.group = group;
+      groupRow.onclick = () => {
+        gDiv.classList.toggle('collapsed');
+      };
+      
+      const groupArrow = document.createElement('span');
+      groupArrow.className = 'arrow';
+      groupArrow.textContent = '▼';
+
+      const groupCheckBox = document.createElement('span');
+      groupCheckBox.className = 'check-box';
+
+      const groupCheckTick = document.createElement('span');
+      groupCheckTick.className = 'check-box-tick';
+      groupCheckTick.textContent = '✓';
+      groupCheckBox.appendChild(groupCheckTick);
+
+      const groupCheckDash = document.createElement('span');
+      groupCheckDash.className = 'check-box-dash';
+      groupCheckDash.textContent = '−';
+      groupCheckBox.appendChild(groupCheckDash);
+
+      groupCheckBox.style.cursor = 'pointer';
+      groupCheckBox.onclick = (e) => {
+        e.stopPropagation();
+        const isChecked = groupRow.classList.contains('test-group-checked');
+        toggleGroupSelection(group, !isChecked, tests);
+      };
+      
+      const groupLabel = document.createElement('span');
+      groupLabel.className = 'test-group-label';
+      groupLabel.textContent = group;
+      
+      groupRow.appendChild(groupCheckBox);
+      groupRow.appendChild(groupLabel);
+      groupRow.appendChild(groupArrow);
       
       const items = document.createElement('div');
-      items.className = 'sb-group-items';
+      items.className = 'test-group-items';
       
       for (const t of tests) {
         const item = document.createElement('div');
-        item.className = 'sb-item';
+        item.className = 'test-item';
         item.dataset.id = t.id;
         item.innerHTML = `
-          <span class="sb-check"><span class="sb-check-tick">✓</span></span>
-          <span class="sb-item-name" title="${t.name}">${t.name}</span>`;
+          <span class="check-box"><span class="check-box-tick">✓</span><span class="check-box-dash">−</span></span>
+          <span class="test-item-name" title="${t.name}">${t.name}</span>`;
         item.onclick = () => togglePending(t.id, item);
         items.appendChild(item);
       }
-      gDiv.appendChild(hdr);
+      gDiv.appendChild(groupRow);
       gDiv.appendChild(items);
       fileContent.appendChild(gDiv);
     }
     
-    fileDiv.appendChild(fileHdr);
+    fileDiv.appendChild(fileRow);
     fileDiv.appendChild(fileContent);
     list.appendChild(fileDiv);
   }
-  updateSelCount();
+  updateSelectCount();
 }
 
 function togglePending(id, el) {
   const numId = parseInt(id, 10);
-  if (pending.has(numId)) {
-    pending.delete(numId);
+  if (selectedTests.has(numId)) {
+    selectedTests.delete(numId);
     el.classList.remove('selected');
   } else {
-    pending.add(numId);
+    selectedTests.add(numId);
     el.classList.add('selected');
   }
-  updateSelCount();
+  updateCheckboxStates();
+  updateSelectCount();
+  applySelection();
 }
 
-function updateSelCount() {
-  document.getElementById('sel-count').textContent = pending.size;
+function updateSelectCount() {
+  document.getElementById('select-count').textContent = selectedTests.size;
+}
+
+function toggleFileSelection(fileName, checked, tests) {
+  for (const t of tests) {
+    const numId = parseInt(t.id, 10);
+    if (checked) {
+      selectedTests.add(numId);
+    } else {
+      selectedTests.delete(numId);
+    }
+    const el = document.querySelector(`.test-item[data-id="${t.id}"]`);
+    if (el) el.classList.toggle('selected', checked);
+  }
+  updateCheckboxStates();
+  updateSelectCount();
+  applySelection();
+}
+
+function toggleGroupSelection(group, checked, tests) {
+  for (const t of tests) {
+    const numId = parseInt(t.id, 10);
+    if (checked) {
+      selectedTests.add(numId);
+    } else {
+      selectedTests.delete(numId);
+    }
+    const el = document.querySelector(`.test-item[data-id="${t.id}"]`);
+    if (el) el.classList.toggle('selected', checked);
+  }
+  updateCheckboxStates();
+  updateSelectCount();
+  applySelection();
+}
+
+function updateCheckboxStates() {
+  // Update file checkboxes
+  document.querySelectorAll('.test-file-row').forEach(fileRow => {
+    const fileDiv = fileRow.closest('.test-file');
+    const testItems = fileDiv.querySelectorAll('.test-item');
+    const checkedItems = fileDiv.querySelectorAll('.test-item.selected');
+    
+    const isPartial = checkedItems.length > 0 && checkedItems.length < testItems.length;
+    const isChecked = checkedItems.length > 0;
+    
+    fileRow.classList.toggle('test-file-checked', isChecked);
+    fileRow.classList.toggle('test-file-indeterminate', isPartial);
+  });
+  
+  // Update group checkboxes
+  document.querySelectorAll('.test-group-row').forEach(groupRow => {
+    const groupDiv = groupRow.closest('.test-group');
+    const testItems = groupDiv.querySelectorAll('.test-item');
+    const checkedItems = groupDiv.querySelectorAll('.test-item.selected');
+    
+    const isPartial = checkedItems.length > 0 && checkedItems.length < testItems.length;
+    const isChecked = checkedItems.length > 0;
+    
+    groupRow.classList.toggle('test-group-checked', isChecked);
+    groupRow.classList.toggle('test-group-indeterminate', isPartial);
+  });
 }
 
 function setSidebarSelection(tests) {
-  pending.clear();
+  selectedTests.clear();
   for (const t of tests) {
-    pending.add(parseInt(t.id, 10));
+    selectedTests.add(parseInt(t.id, 10));
   }
-  document.querySelectorAll('.sb-item').forEach(el => {
-    const sel = pending.has(parseInt(el.dataset.id, 10));
+  document.querySelectorAll('.test-item').forEach(el => {
+    const sel = selectedTests.has(parseInt(el.dataset.id, 10));
     el.classList.toggle('selected', sel);
   });
-  updateSelCount();
+  updateCheckboxStates();
+  applySelection();
+  updateSelectCount();
 }
 
 // Filter sidebar by search
 document.getElementById('sb-search').addEventListener('input', (e) => {
   const q = e.target.value.toLowerCase();
-  document.querySelectorAll('.sb-item').forEach((el) => {
-    const name = el.querySelector('.sb-item-name').textContent.toLowerCase();
+  document.querySelectorAll('.test-item').forEach((el) => {
+    const name = el.querySelector('.test-item-name').textContent.toLowerCase();
     el.style.display = name.includes(q) ? '' : 'none';
   });
   // show/hide groups with all items hidden
-  document.querySelectorAll('.sb-group').forEach((g) => {
-    const anyVisible = [...g.querySelectorAll('.sb-item')].some(
+  document.querySelectorAll('.test-group').forEach((g) => {
+    const anyVisible = [...g.querySelectorAll('.test-item')].some(
       (i) => i.style.display !== 'none'
     );
     g.style.display = anyVisible ? '' : 'none';
@@ -1314,14 +1513,12 @@ document.getElementById('sb-search').addEventListener('input', (e) => {
 
 document.getElementById('btn-all').onclick = () => setSidebarSelection(TESTS_META);
 document.getElementById('btn-none').onclick = () => setSidebarSelection([]);
-document.getElementById('btn-apply').onclick = applySelection;
 
 function applySelection() {
-  active = new Set(pending);
-  const merged = mergeModules([...active]);
+  const merged = mergeModules([...selectedTests]);
   currentModules = merged;
   updateHeader(merged);
-  if (active.size === 0) {
+  if (selectedTests.size === 0) {
     showEmpty(true);
   } else {
     showEmpty(false);
