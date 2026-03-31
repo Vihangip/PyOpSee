@@ -104,14 +104,14 @@
     border-radius: 5px;
     border: 1px solid var(--bdr);
     background: var(--bg);
-    font-size: 11px;
+    font-size: 12px;
     white-space: nowrap;
     transition: border-color 0.15s;
   }
 
   .chip-lbl {
-    color: var(--muted);
-    font-size: 9px;
+    color: var(--txt);
+    font-size: 10px;
     text-transform: uppercase;
     letter-spacing: 0.5px;
   }
@@ -122,8 +122,8 @@
   }
 
   .chip-bar {
-    width: 44px;
-    height: 3px;
+    width: 75px;
+    height: 5px;
     background: var(--bdr2);
     border-radius: 2px;
     overflow: hidden;
@@ -1008,7 +1008,7 @@
     gap: 8px;
     padding: 0 22px;
     height: 34px;
-    font-size: 9px;
+    font-size: 10px;
     color: var(--muted);
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -1018,7 +1018,7 @@
 
   .switch-button-container {
     position: relative;
-    width: 100px;
+    width: 140px;
     height: 24px;
     border: 1px solid var(--bdr2);
     border-radius: 4px;
@@ -1039,7 +1039,7 @@
     border: none;
     transition: 0.2s ease all;
     font-family: var(--font);
-    font-size: 8px;
+    font-size: 10px;
     font-weight: 600;
     cursor: pointer;
     z-index: 1;
@@ -1554,8 +1554,8 @@ const COLOR_TIERS = [
   { threshold: 80, color: '#049632', range: '80–90%' },
   { threshold: 70, color: '#287534', range: '70–80%' },
   { threshold: 60, color: '#5c802f', range: '60–70%' },
-  { threshold: 50, color: '#8b901e', range: '50–60%' },
-  { threshold: 40, color: '#9f981c', range: '40–50%' },
+  { threshold: 50, color: '#8b901e', range: '50–60%' }, 
+  { threshold: 40, color: '#A28406', range: '40–50%' }, 
   { threshold: 30, color: '#9f722a', range: '30–40%' },
   { threshold: 20, color: '#9d611a', range: '20–30%' },
   { threshold: 10, color: '#9a3c1f', range: '10–20%' },
@@ -1633,7 +1633,7 @@ function switchToLines() {
   switchBtnLeft.classList.add('active-case');
   switchActive.style.left = '0%';
   sizeBy = 'size';
-  if (active.size === 0) {
+  if (selectedTests.size === 0) {
     return;
   }
   if (view === 'files') {
@@ -1650,7 +1650,7 @@ function switchToBranches() {
   switchBtnLeft.classList.remove('active-case');
   switchActive.style.left = '50%';
   sizeBy = 'branches';
-  if (active.size === 0) {
+  if (selectedTests.size === 0) {
     return;
   }
   if (view === 'files') {
