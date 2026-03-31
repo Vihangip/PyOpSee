@@ -1205,37 +1205,65 @@ let   active  = new Set();   // currently rendered selection
 function buildSidebar() {
   const list = document.getElementById('sb-list');
   list.innerHTML = '';
-  const groups = {};
+  
+  // Group by file_name
+  const files = {};
   for (const t of TESTS_META) {
-    if (!groups[t.group]) groups[t.group] = [];
-    groups[t.group].push(t);
+    const fileName = t.file_name;
+    if (!files[fileName]) files[fileName] = [];
+    files[fileName].push(t);
   }
-  for (const [group, tests] of Object.entries(groups)) {
-    const gDiv = document.createElement('div');
-    gDiv.className = 'sb-group';
-    gDiv.dataset.group = group;
-
-    const hdr = document.createElement('div');
-    hdr.className = 'sb-group-hdr';
-    hdr.innerHTML = `<span class="sb-group-arrow">▾</span>${group}`;
-    hdr.onclick = () => { gDiv.classList.toggle('collapsed'); };
-
-    const items = document.createElement('div');
-    items.className = 'sb-group-items';
-
-    for (const t of tests) {
-      const item = document.createElement('div');
-      item.className = 'sb-item';
-      item.dataset.id = t.id;
-      item.innerHTML = `
-        <span class="sb-check"><span class="sb-check-tick">✓</span></span>
-        <span class="sb-item-name" title="${t.name}">${t.name}</span>`;
-      item.onclick = () => togglePending(t.id, item);
-      items.appendChild(item);
+  
+  for (const [fileName, testsInFile] of Object.entries(files)) {
+    const fileDiv = document.createElement('div');
+    fileDiv.className = 'sb-file';
+    fileDiv.dataset.file = fileName;
+    
+    const fileHdr = document.createElement('div');
+    fileHdr.className = 'sb-file-hdr';
+    fileHdr.innerHTML = `<span class="sb-file-arrow">▾</span>${fileName}`;
+    fileHdr.onclick = () => { fileDiv.classList.toggle('collapsed'); };
+    
+    const fileContent = document.createElement('div');
+    fileContent.className = 'sb-file-content';
+    
+    // Group by group within file
+    const groupsByFile = {};
+    for (const t of testsInFile) {
+      if (!groupsByFile[t.group]) groupsByFile[t.group] = [];
+      groupsByFile[t.group].push(t);
     }
-    gDiv.appendChild(hdr);
-    gDiv.appendChild(items);
-    list.appendChild(gDiv);
+    for (const [group, tests] of Object.entries(groupsByFile)) {
+      const gDiv = document.createElement('div');
+      gDiv.className = 'sb-group';
+      gDiv.dataset.group = group;
+      
+      const hdr = document.createElement('div');
+      hdr.className = 'sb-group-hdr';
+      hdr.innerHTML = `<span class="sb-group-arrow">▾</span>${group}`;
+      hdr.onclick = () => { gDiv.classList.toggle('collapsed'); };
+      
+      const items = document.createElement('div');
+      items.className = 'sb-group-items';
+      
+      for (const t of tests) {
+        const item = document.createElement('div');
+        item.className = 'sb-item';
+        item.dataset.id = t.id;
+        item.innerHTML = `
+          <span class="sb-check"><span class="sb-check-tick">✓</span></span>
+          <span class="sb-item-name" title="${t.name}">${t.name}</span>`;
+        item.onclick = () => togglePending(t.id, item);
+        items.appendChild(item);
+      }
+      gDiv.appendChild(hdr);
+      gDiv.appendChild(items);
+      fileContent.appendChild(gDiv);
+    }
+    
+    fileDiv.appendChild(fileHdr);
+    fileDiv.appendChild(fileContent);
+    list.appendChild(fileDiv);
   }
   updateSelCount();
 }
