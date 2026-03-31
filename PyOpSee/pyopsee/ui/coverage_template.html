@@ -783,6 +783,7 @@
 
   #detail.show {
     opacity: 1;
+    pointer-events: auto;
   }
 
   .det-head {
@@ -867,11 +868,18 @@
   }
 
   .det-scroll {
-    overflow-y: auto;
     flex: 1;
     min-height: 0;
+    overflow-y: hidden;
+    max-height: 340px;
     scrollbar-width: thin;
     scrollbar-color: var(--bdr2) transparent;
+  }
+
+  .det-scroll.scrollable-pinned {
+    flex: 0 0 auto;
+    height: 340px;
+    overflow-y: auto;
   }
 
   .det-scroll::-webkit-scrollbar {
@@ -881,6 +889,32 @@
   .det-scroll::-webkit-scrollbar-thumb {
     background: var(--bdr2);
     border-radius: 2px;
+  }
+
+  .code-overflow-hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: rgba(91, 156, 246, 0.08);
+    border-top: 1px solid rgba(91, 156, 246, 0.2);
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+  }
+
+  .hint-arrow {
+    display: inline-block;
+    font-size: 9px;
+    animation: float 1.5s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(2px); }
   }
 
   /* ── Source lines ── */
@@ -1667,7 +1701,7 @@ switchBtnRight.addEventListener('click', switchToBranches);
 
 window.addEventListener('resize', () => {
   resize();
-  if (active.size === 0) {
+  if (selectedTests.size === 0) {
     return;
   }
   if (view === 'files') {
@@ -1859,21 +1893,34 @@ function getLineStatus(func) {
   return lineStateMap;
 }
 
-function preRenderFunctionCode(func) {
+function preRenderFunctionCode(func, isPinned = false) {
   if (func.start_line == null || func.end_line == null) return '';
   
   const moduleCode = PY_CODE[func.fileName] || {};
   const allBranchLines = new Set(Object.values(ID_TO_LINE_MAP[func.fileName]));
   let codeLines = '';
+  let totalLines = 0;
+  let displayedLines = 0;
   
   // Build HTML for each line in the function
   for (let line_no = func.start_line; line_no <= func.end_line; line_no++) {
     if (moduleCode[line_no]) {
-      const isBranch = allBranchLines.has(line_no) ? ' miss' : '';
-      codeLines += `<div class="sl${isBranch}" data-line="${line_no}"><div class="sl-n">${line_no}</div><div class="sl-c">${esc(moduleCode[line_no])}</div></div>`;
+      totalLines++;
+      // Show max 20 lines when not pinned, all lines when pinned
+      if (displayedLines < 20 || isPinned) {
+        const isBranch = allBranchLines.has(line_no) ? ' miss' : '';
+        codeLines += `<div class="sl${isBranch}" data-line="${line_no}"><div class="sl-n">${line_no}</div><div class="sl-c">${esc(moduleCode[line_no])}</div></div>`;
+        displayedLines++;
+      }
     }
   }
-  return `<div class="det-src-hdr"><strong>Code</strong></div><div class="det-scroll">${codeLines}</div>`;
+  
+  // overflow hint
+  const hasMore = !isPinned && totalLines > 20;
+  const overflowHint = hasMore ? '<div class="code-overflow-hint"><span class="hint-arrow">▼</span><span class="hint-text">more lines below</span></div>' : '';
+  const scrollClass = isPinned && totalLines > 20 ? ' scrollable-pinned' : '';
+  
+  return `<div class="det-src-hdr"><strong>Code</strong></div><div class="det-scroll${scrollClass}">${codeLines}</div>${overflowHint}`;
 }
 
 function updateLineStatus(func, containerEl) {
@@ -1898,9 +1945,9 @@ function updateLineStatus(func, containerEl) {
 // Significant blocks are annotated but some changes are very small, and therefore not annotated
 
 // ── Function detail panel ─────────────────────────────────────
-function functionDetail(f) {
+function functionDetail(f, isPinned = false) {
   const bc = covColor(f.coverage);
-  const codeSectionHtml = preRenderFunctionCode(f);
+  const codeSectionHtml = preRenderFunctionCode(f, isPinned);
   
   return `
     <div class="det-head">
@@ -2093,7 +2140,7 @@ function renderFunctions(classModule) {
     (d) => covColor(d.data.coverage),
     (ev, d) => {
       if (detailPinned) return;
-      detEl.innerHTML = functionDetail(d.data);
+      detEl.innerHTML = functionDetail(d.data, false);
       updateLineStatus(d.data, detEl);
       detEl.classList.add('show');
       positionEl(detEl, ev, 420);
@@ -2106,7 +2153,7 @@ function renderFunctions(classModule) {
     (ev, d) => {
       ev.stopPropagation();
       if (!detailPinned) {
-        detEl.innerHTML = functionDetail(d.data);
+        detEl.innerHTML = functionDetail(d.data, true);
         updateLineStatus(d.data, detEl);
         detEl.classList.add('show');
         positionEl(detEl, ev, 420);
