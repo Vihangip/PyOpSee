@@ -1528,7 +1528,7 @@ function updateBC() {
 function fileModuleTT(m) {
   const bc = covColor(m.coverage);
   const classCount = m.classes.length;
-  const pluralS = classCount !== 1 ? 's' : '';
+  const pluralS = classCount !== 1 ? 'es' : '';
   const width = Math.min(100, m.coverage);
   
   return `
