@@ -1083,6 +1083,7 @@ function mergeModules(selectedTestIds) {
   // Build union of branch_hit_ids for each class and function
   const classUnion = {};
   const funcUnion = {};
+  const FILE_EXT = ".py";  
 
   // Calculate coverage for selected tests
   for (const testId of selectedTestIds) {
@@ -1179,7 +1180,7 @@ function mergeModules(selectedTestIds) {
     }
 
     return {
-      name: moduleName + ".py",
+      name: moduleName + FILE_EXT,
       size: moduleMeta.size,
       branches: branches,
       b_covered: coveredBranches,
@@ -1407,10 +1408,16 @@ function switchToLines() {
   switchBtnLeft.classList.add('active-case');
   switchActive.style.left = '0%';
   sizeBy = 'size';
-  if (active.size === 0) return;
-  if (view === 'files') renderFileModules(currentModules);
-  else if (view === 'classes') renderClasses(currentFileModule);
-  else renderFunctions(currentClassModule);
+  if (active.size === 0) {
+    return;
+  }
+  if (view === 'files') {
+    renderFileModules(currentModules);
+  } else if (view === 'classes') {
+    renderClasses(currentFileModule);
+  } else {
+    renderFunctions(currentClassModule);
+  }
 }
 
 function switchToBranches() {
@@ -1418,10 +1425,16 @@ function switchToBranches() {
   switchBtnLeft.classList.remove('active-case');
   switchActive.style.left = '50%';
   sizeBy = 'branches';
-  if (active.size === 0) return;
-  if (view === 'files') renderFileModules(currentModules);
-  else if (view === 'classes') renderClasses(currentFileModule);
-  else renderFunctions(currentClassModule);
+  if (active.size === 0) {
+    return;
+  }
+  if (view === 'files') {
+    renderFileModules(currentModules);
+  } else if (view === 'classes') {
+    renderClasses(currentFileModule);
+  } else {
+    renderFunctions(currentClassModule);
+  }
 }
 
 switchBtnLeft.addEventListener('click', switchToLines);
@@ -1429,10 +1442,16 @@ switchBtnRight.addEventListener('click', switchToBranches);
 
 window.addEventListener('resize', () => {
   resize();
-  if (active.size === 0) return;
-  if (view === 'files') renderFileModules(currentModules);
-  else if (view === 'classes') renderClasses(currentFileModule);
-  else renderFunctions(currentClassModule);
+  if (active.size === 0) {
+    return;
+  }
+  if (view === 'files') {
+    renderFileModules(currentModules);
+  } else if (view === 'classes') {
+    renderClasses(currentFileModule);
+  } else {
+    renderFunctions(currentClassModule);
+  }
 });
 
 function positionEl(el, ev, w) {
