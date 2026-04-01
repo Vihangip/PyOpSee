@@ -871,14 +871,14 @@
     flex: 1;
     min-height: 0;
     overflow-y: hidden;
-    max-height: 340px;
+    max-height: 450px;
     scrollbar-width: thin;
     scrollbar-color: var(--bdr2) transparent;
   }
 
   .det-scroll.scrollable-pinned {
     flex: 0 0 auto;
-    height: 340px;
+    height: 450px;
     overflow-y: auto;
   }
 
@@ -1907,7 +1907,7 @@ function preRenderFunctionCode(func, isPinned = false) {
     if (moduleCode[line_no]) {
       totalLines++;
       // Show max 20 lines when not pinned, all lines when pinned
-      if (displayedLines < 20 || isPinned) {
+      if (displayedLines < 18 || isPinned) {
         const isBranch = allBranchLines.has(line_no) ? ' miss' : '';
         codeLines += `<div class="sl${isBranch}" data-line="${line_no}"><div class="sl-n">${line_no}</div><div class="sl-c">${esc(moduleCode[line_no])}</div></div>`;
         displayedLines++;
