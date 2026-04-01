@@ -27,3 +27,4 @@ Python 3.11.15
 % cd PyOpSee
 % python -m pyopsee ../demo_project/
 ```
+5. PyOpSee will run the tests in the demo project and open an interactive coverage report in your default browser. The location of the generated coverage report will also be printed to standard output.
