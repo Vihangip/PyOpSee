@@ -8,7 +8,7 @@ We provide a basic demo project in the `/demo_project` directory.
 
 Below are instructions for PyOpSee on this demo:
 
-1. Ensure you are running Python 3.11 (or newer)
+1. Ensure you are running Python 3.10 (or newer)
 ```sh
 % python --version
 Python 3.11.15
@@ -20,7 +20,7 @@ Python 3.11.15
  ```
 3.  Install PyTest:
 ```sh
-% pip install pytest
+% pip install -r PyOpSee/requirements.txt
 ```
 4.  Run the `pyopsee` module on the demo project:
 ```sh
