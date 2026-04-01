@@ -1893,6 +1893,8 @@ function getLineStatus(func) {
   return lineStateMap;
 }
 
+const MAX_UNPINNED_LINES = 18;
+
 function preRenderFunctionCode(func, isPinned = false) {
   if (func.start_line == null || func.end_line == null) return '';
   
@@ -1906,8 +1908,8 @@ function preRenderFunctionCode(func, isPinned = false) {
   for (let line_no = func.start_line; line_no <= func.end_line; line_no++) {
     if (moduleCode[line_no]) {
       totalLines++;
-      // Show max 20 lines when not pinned, all lines when pinned
-      if (displayedLines < 18 || isPinned) {
+      // Show max 18 lines when not pinned, all lines when pinned
+      if (displayedLines < MAX_UNPINNED_LINES || isPinned) {
         const isBranch = allBranchLines.has(line_no) ? ' miss' : '';
         codeLines += `<div class="sl${isBranch}" data-line="${line_no}"><div class="sl-n">${line_no}</div><div class="sl-c">${esc(moduleCode[line_no])}</div></div>`;
         displayedLines++;
@@ -1916,9 +1918,9 @@ function preRenderFunctionCode(func, isPinned = false) {
   }
   
   // overflow hint
-  const hasMore = !isPinned && totalLines > 20;
+  const hasMore = !isPinned && totalLines > MAX_UNPINNED_LINES;
   const overflowHint = hasMore ? '<div class="code-overflow-hint"><span class="hint-arrow">▼</span><span class="hint-text">more lines below</span></div>' : '';
-  const scrollClass = isPinned && totalLines > 20 ? ' scrollable-pinned' : '';
+  const scrollClass = isPinned && totalLines > MAX_UNPINNED_LINES ? ' scrollable-pinned' : '';
   
   return `<div class="det-src-hdr"><strong>Code</strong></div><div class="det-scroll${scrollClass}">${codeLines}</div>${overflowHint}`;
 }
