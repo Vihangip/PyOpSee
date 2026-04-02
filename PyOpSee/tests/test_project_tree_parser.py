@@ -24,7 +24,7 @@ def make_module(functions: list[Function] | None = None, classes: list[Class] | 
 # Tests
 def test_parse_test_data():
     """Test names are split correctly into id, name, and group."""
-    tests, _ = parse_project_tree(make_module(), [
+    tests, _ = parse_project_trees([make_module()], [
         "mod::GroupA::test_one",
         "mod::GroupA::test_two",
         "mod::GroupB::test_three",
@@ -36,29 +36,32 @@ def test_parse_test_data():
     ]
 
 def test_empty_module_produces_empty_coverage():
-    _, coverage = parse_project_tree(make_module(), [])
-    assert coverage.classes == {} and coverage.functions == {}
-    assert coverage.test_coverage == {} and coverage.id_to_line == {}
+    module = make_module()
+    _, coverage = parse_project_trees([module], [])
+    assert coverage.classes == {} and coverage.functions == {} and coverage.test_coverage == {}
+    assert coverage.id_to_line == {module.name: {}} and coverage.modules == {module.name: ParsedModule(size=0, num_branches=0)}
 
 def test_top_level_functions_grouped_under_sentinel_class():
     """Top-level functions create the TOP_LEVEL_CLASS_NAME sentinel, not a real class."""
     fn = make_function("foo", lineno=1, end_lineno=10, branches=[make_branch("0", 2, [])])
-    _, coverage = parse_project_tree(make_module(functions=[fn]), [])
-    assert TOP_LEVEL_CLASS_NAME in coverage.classes
-    assert f"{TOP_LEVEL_CLASS_NAME}.foo" in coverage.functions
+    module = make_module(functions=[fn])
+    _, coverage = parse_project_trees([module], [])
+    assert f"{module.name}.{TOP_LEVEL_CLASS_NAME}" in coverage.classes
+    assert f"{module.name}.{TOP_LEVEL_CLASS_NAME}.foo" in coverage.functions
     assert "foo" not in coverage.classes  # no class named after the function
 
 def test_no_top_level_sentinel_when_no_top_level_functions():
     cls = Class(name="MyClass", methods=[make_function("m", 1, 5, [make_branch("0", 2, [])])])
-    _, coverage = parse_project_tree(make_module(classes=[cls]), [])
+    _, coverage = parse_project_trees([make_module(classes=[cls])], [])
     assert TOP_LEVEL_CLASS_NAME not in coverage.classes
 
 def test_parsed_function_fields():
     """ParsedFunction captures size (line count), branch count, and line range."""
     branches = [make_branch("0", 2, []), make_branch("1", 5, [])]
     fn = make_function("foo", lineno=1, end_lineno=10, branches=branches)
-    _, coverage = parse_project_tree(make_module(functions=[fn]), [])
-    pf: ParsedFunction = coverage.functions[f"{TOP_LEVEL_CLASS_NAME}.foo"]
+    module = make_module(functions=[fn])
+    _, coverage = parse_project_trees([module], [])
+    pf: ParsedFunction = coverage.functions[f"{module.name}.{TOP_LEVEL_CLASS_NAME}.foo"]
     assert pf.size == 10  # end - start + 1
     assert pf.num_branches == 2
     assert pf.start_line == 1 and pf.end_line == 10
@@ -66,32 +69,35 @@ def test_parsed_function_fields():
 def test_class_size_and_branches_aggregate_across_functions():
     fn1 = make_function("foo", 1, 5, [make_branch("0", 2, []), make_branch("1", 3, [])])
     fn2 = make_function("bar", 6, 10, [make_branch("2", 7, [])])
-    _, coverage = parse_project_tree(make_module(functions=[fn1, fn2]), [])
-    cls = coverage.classes[TOP_LEVEL_CLASS_NAME]
+    module = make_module(functions=[fn1, fn2])
+    _, coverage = parse_project_trees([module], [])
+    cls = coverage.classes[f"{module.name}.{TOP_LEVEL_CLASS_NAME}"]
     assert cls.size == 10  # 5 + 5
     assert cls.num_branches == 3
 
 def test_branch_ids_mapped_to_lines():
     branches = [make_branch(f"{i}", line=i * 3 + 1, hit_tests=[]) for i in range(3)]
     fn = make_function("foo", 1, 20, branches)
-    _, coverage = parse_project_tree(make_module(functions=[fn]), [])
+    module = make_module(functions=[fn])
+    _, coverage = parse_project_trees([module], [])
     for i in range(3):
-        assert coverage.id_to_line[f"{i}"] == i * 3 + 1
+        assert coverage.id_to_line[module.name][f"{i}"] == i * 3 + 1
 
 def test_hit_test_recorded_with_branch_ids():
     """A test that hits a branch appears in test_coverage with the right branch IDs."""
     b0 = make_branch("0", 2, hit_tests=["mod::GroupA::test_one"])
     b1 = make_branch("1", 5, hit_tests=["mod::GroupA::test_one"])
     fn = make_function("foo", 1, 10, [b0, b1])
-    _, coverage = parse_project_tree(make_module(functions=[fn]), ["mod::GroupA::test_one"])
-    cc: ClassCoverage = coverage.test_coverage["0"][TOP_LEVEL_CLASS_NAME]
+    module = make_module(functions=[fn])
+    _, coverage = parse_project_trees([module], ["mod::GroupA::test_one"])
+    cc: ClassCoverage = coverage.test_coverage["0"][module.name][TOP_LEVEL_CLASS_NAME]
     assert set(cc.all_branch_hit_ids) == {"0", "1"}
     assert set(cc.functions["foo"]) == {"0", "1"}
 
 def test_uncovered_branch_absent_from_test_coverage():
     branch = make_branch("0", 2, hit_tests=[])
     fn = make_function("foo", 1, 10, [branch])
-    _, coverage = parse_project_tree(make_module(functions=[fn]), [])
+    _, coverage = parse_project_trees([make_module(functions=[fn])], [])
     assert coverage.test_coverage == {}
 
 def test_coverage_spans_class_and_top_level_correctly():
@@ -99,8 +105,9 @@ def test_coverage_spans_class_and_top_level_correctly():
     fn_top = make_function("top_fn", 1, 5, [make_branch("0", 2, hit_tests=["mod::GroupA::test_one"])])
     fn_cls = make_function("cls_fn", 6, 12, [make_branch("1", 8, hit_tests=["mod::GroupA::test_one"])])
     cls = Class(name="MyClass", methods=[fn_cls])
-    _, coverage = parse_project_tree(make_module(functions=[fn_top], classes=[cls]), ["mod::GroupA::test_one"])
-    assert TOP_LEVEL_CLASS_NAME in coverage.test_coverage["0"]
-    assert "MyClass" in coverage.test_coverage["0"]
+    module = make_module(functions=[fn_top], classes=[cls])
+    _, coverage = parse_project_trees([module], ["mod::GroupA::test_one"])
+    assert TOP_LEVEL_CLASS_NAME in coverage.test_coverage["0"][module.name]
+    assert "MyClass" in coverage.test_coverage["0"][module.name]
 
 # ----- End code generated by Claude on Mar 19, 2026 (with adjustments) -----
