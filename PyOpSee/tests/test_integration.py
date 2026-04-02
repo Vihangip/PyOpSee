@@ -46,7 +46,7 @@ def test_logs_branch_not_hit():
     assert log_path.exists()
     rows = [line.strip() for line in log_path.read_text().splitlines() if line.strip()]
     assert len(rows) == 2
-    csv_columns = rows[0].split(",")
+    csv_columns = rows[0].split("|")
     assert len(csv_columns) == 4
     assert csv_columns[0].endswith(test_file_name)
     assert csv_columns[1] == "test_logs_branch_hit"

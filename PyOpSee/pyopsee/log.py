@@ -18,17 +18,10 @@ running_test = os.environ.get('PYTEST_CURRENT_TEST')
 if running_test is not None:
     running_test = running_test.split('::')
     with open(r'{log_file_path}', 'a', encoding='utf-8') as fi:
-        fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch.branch_id}' + '\\n')
+        fi.write(running_test[0] + '|' + running_test[1].split(' (')[0] + '|' + running_test[-1].split(' (')[0] + '|' + '{branch.branch_id}' + '\\n')
     """
     nodes = ast.parse(code_str).body
     # loop in reverse order over the nodes to add, adding each one to the head of the branch_body list
     for i in range(len(nodes) - 1, -1, -1):
         branch.branch_body.insert(0, nodes[i])
     
-    
-# import os
-# running_test = os.environ.get('PYTEST_CURRENT_TEST')
-# if running_test is not None:
-#     running_test = running_test.split('::')
-#     with open(r'{log_file_path}', 'a', encoding='utf-8') as fi:
-#         fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch.branch_id}' + '\\n')

@@ -14,7 +14,7 @@ from .project_tree import Module
 def collect_test_names(log_file_path: str) -> list[str]:
     test_names = set()
     with open(log_file_path, mode='r') as file:
-        log_file = csv.reader(file)
+        log_file = csv.reader(file, delimiter='|')
         for test_file, test_class, test_name, _ in log_file:
             test_names.add(f"{test_file}::{test_class}::{test_name}")
     return list(test_names)
@@ -61,7 +61,7 @@ def parse_log_line(line, branches_hit: defaultdict):
 
 def parse_log_file(log_file_path: str, branches_hit: defaultdict):
     with open(log_file_path, mode='r') as file:
-        log_file = csv.reader(file)
+        log_file = csv.reader(file, delimiter='|')
         for line in log_file:
             parse_log_line(line, branches_hit)
 
