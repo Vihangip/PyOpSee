@@ -9,7 +9,7 @@ from .source_file_parser import SourceFileParser
 from ..project_tree import Module
 
 TEMPLATE_FILE_NAME = "coverage_template.html"
-COVERAGE_FILE_NAME = "coverage.html"
+COVERAGE_FILE_NAME = "pyopsee_coverage.html"
 
 
 def visualize(modules: list[Module], test_names: list, src_file_paths: list[str], project_root: str):
