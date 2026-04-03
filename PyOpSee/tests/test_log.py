@@ -20,22 +20,26 @@ def foo(x):
     injected_code = f"""
 def foo(x):
     if x == 0:
-        import os
-        running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-        with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
-            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[0]}' + '\\n')
+        running_test = __import__('os').environ.get('PYTEST_CURRENT_TEST')
+        if running_test is not None:
+            running_test = running_test.split('::')
+            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
+                fi.write(running_test[0] + '|' + running_test[1].split(' (')[0] + '|' + running_test[-1].split(' (')[0] + '|' + '{branch_ids[0]}' + '\\n')
         return 0
     elif x == 1:
-        import os
-        running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-        with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
-            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[1]}' + '\\n')
+        running_test = __import__('os').environ.get('PYTEST_CURRENT_TEST')
+        if running_test is not None:
+            running_test = running_test.split('::')
+            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
+                fi.write(running_test[0] + '|' + running_test[1].split(' (')[0] + '|' + running_test[-1].split(' (')[0] + '|' + '{branch_ids[1]}' + '\\n')
         return 1
     else:
-        import os
-        running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-        with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
-            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[2]}' + '\\n')
+        
+        running_test = __import__('os').environ.get('PYTEST_CURRENT_TEST')
+        if running_test is not None:
+            running_test = running_test.split('::')
+            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
+                fi.write(running_test[0] + '|' + running_test[1].split(' (')[0] + '|' + running_test[-1].split(' (')[0] + '|' + '{branch_ids[2]}' + '\\n')
         return 2
 """
     expected = ast.parse(injected_code)
@@ -62,22 +66,25 @@ class MyClass():
 class MyClass():
     def foo(x):
         if x == 0:
-            import os
-            running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
-                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[0]}' + '\\n')
+            running_test = __import__('os').environ.get('PYTEST_CURRENT_TEST')
+            if running_test is not None:
+                running_test = running_test.split('::')
+                with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
+                    fi.write(running_test[0] + '|' + running_test[1].split(' (')[0] + '|' + running_test[-1].split(' (')[0] + '|' + '{branch_ids[0]}' + '\\n')
             return 0
         elif x == 1:
-            import os
-            running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
-                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[1]}' + '\\n')
+            running_test = __import__('os').environ.get('PYTEST_CURRENT_TEST')
+            if running_test is not None:
+                running_test = running_test.split('::')
+                with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
+                    fi.write(running_test[0] + '|' + running_test[1].split(' (')[0] + '|' + running_test[-1].split(' (')[0] + '|' + '{branch_ids[1]}' + '\\n')
             return 1
         else:
-            import os
-            running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
-                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[2]}' + '\\n')
+            running_test = __import__('os').environ.get('PYTEST_CURRENT_TEST')
+            if running_test is not None:
+                running_test = running_test.split('::')
+                with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
+                    fi.write(running_test[0] + '|' + running_test[1].split(' (')[0] + '|' + running_test[-1].split(' (')[0] + '|' + '{branch_ids[2]}' + '\\n')
             return 2
 """
     expected = ast.parse(injected_code)
@@ -116,59 +123,67 @@ def bar():
     injected_code = f"""
 class MyClass():
     def foo(x):
-        if x == 0:
-            import os
-            running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
-                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[0]}' + '\\n')
+        if x == 0:            
+            running_test = __import__('os').environ.get('PYTEST_CURRENT_TEST')
+            if running_test is not None:
+                running_test = running_test.split('::')
+                with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
+                    fi.write(running_test[0] + '|' + running_test[1].split(' (')[0] + '|' + running_test[-1].split(' (')[0] + '|' + '{branch_ids[0]}' + '\\n')
             return 0
-        elif x == 1:
-            import os
-            running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
-                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[1]}' + '\\n')
+        elif x == 1:            
+            running_test = __import__('os').environ.get('PYTEST_CURRENT_TEST')
+            if running_test is not None:
+                running_test = running_test.split('::')
+                with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
+                    fi.write(running_test[0] + '|' + running_test[1].split(' (')[0] + '|' + running_test[-1].split(' (')[0] + '|' + '{branch_ids[1]}' + '\\n')
             return 1
-        else:
-            import os
-            running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
-                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[2]}' + '\\n')
+        else:            
+            running_test = __import__('os').environ.get('PYTEST_CURRENT_TEST')
+            if running_test is not None:
+                running_test = running_test.split('::')
+                with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
+                    fi.write(running_test[0] + '|' + running_test[1].split(' (')[0] + '|' + running_test[-1].split(' (')[0] + '|' + '{branch_ids[2]}' + '\\n')
             return 2
 
 def bar():
     y = 12
-    if y > 4 and y != 10:
-        import os
-        running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-        with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
-            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[3]}' + '\\n')
+    if y > 4 and y != 10:       
+        running_test = __import__('os').environ.get('PYTEST_CURRENT_TEST')
+        if running_test is not None:
+            running_test = running_test.split('::')
+            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
+                fi.write(running_test[0] + '|' + running_test[1].split(' (')[0] + '|' + running_test[-1].split(' (')[0] + '|' + '{branch_ids[3]}' + '\\n')
         print('gotcha!')
         return y + 2
-    else:
-        import os
-        running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-        with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
-            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[4]}' + '\\n')
+    else:       
+        running_test = __import__('os').environ.get('PYTEST_CURRENT_TEST')
+        if running_test is not None:
+            running_test = running_test.split('::')
+            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
+                fi.write(running_test[0] + '|' + running_test[1].split(' (')[0] + '|' + running_test[-1].split(' (')[0] + '|' + '{branch_ids[4]}' + '\\n')
         
-    if y == 12:
-        import os
-        running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-        with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
-            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[5]}' + '\\n')
+    if y == 12:       
+        running_test = __import__('os').environ.get('PYTEST_CURRENT_TEST')
+        if running_test is not None:
+            running_test = running_test.split('::')
+            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
+                fi.write(running_test[0] + '|' + running_test[1].split(' (')[0] + '|' + running_test[-1].split(' (')[0] + '|' + '{branch_ids[5]}' + '\\n')
         print('surprise!')
         y = y - 2
-    elif y == 23:
-        import os
-        running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-        with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
-            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[6]}' + '\\n')
+    elif y == 23:       
+        running_test = __import__('os').environ.get('PYTEST_CURRENT_TEST')
+        if running_test is not None:
+            running_test = running_test.split('::')
+            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
+                fi.write(running_test[0] + '|' + running_test[1].split(' (')[0] + '|' + running_test[-1].split(' (')[0] + '|' + '{branch_ids[6]}' + '\\n')
         print('a different branch')
         return y + 5
-    else:
-        import os
-        running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-        with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
-            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[7]}' + '\\n')
+    else:        
+        running_test = __import__('os').environ.get('PYTEST_CURRENT_TEST')
+        if running_test is not None:
+            running_test = running_test.split('::')
+            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
+                fi.write(running_test[0] + '|' + running_test[1].split(' (')[0] + '|' + running_test[-1].split(' (')[0] + '|' + '{branch_ids[7]}' + '\\n')
    
 """
     expected = ast.parse(injected_code)
@@ -198,47 +213,54 @@ def foo(x):
 
     injected_code = f"""
 def foo(x):
-    if x == 0:
-        import os
-        running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-        with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
-            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[0]}' + '\\n')
+    if x == 0:        
+        running_test = __import__('os').environ.get('PYTEST_CURRENT_TEST')
+        if running_test is not None:
+            running_test = running_test.split('::')
+            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
+                fi.write(running_test[0] + '|' + running_test[1].split(' (')[0] + '|' + running_test[-1].split(' (')[0] + '|' + '{branch_ids[0]}' + '\\n')
         
-        if callFunction() == 'hello':
-            import os
-            running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
-                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[1]}' + '\\n')
+        if callFunction() == 'hello':           
+            running_test = __import__('os').environ.get('PYTEST_CURRENT_TEST')
+            if running_test is not None:
+                running_test = running_test.split('::')
+                with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
+                    fi.write(running_test[0] + '|' + running_test[1].split(' (')[0] + '|' + running_test[-1].split(' (')[0] + '|' + '{branch_ids[1]}' + '\\n')
             print('this function exists')
-        else:
-            import os
-            running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
+        else:            
+            running_test = __import__('os').environ.get('PYTEST_CURRENT_TEST')
+            if running_test is not None:
+                running_test = running_test.split('::')
+                with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
+                    fi.write(running_test[0] + '|' + running_test[1].split(' (')[0] + '|' + running_test[-1].split(' (')[0] + '|' + '{branch_ids[2]}' + '\\n')
+    elif x == 1:        
+        running_test = __import__('os').environ.get('PYTEST_CURRENT_TEST')
+        if running_test is not None:
+            running_test = running_test.split('::')
             with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
-                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[2]}' + '\\n')
-    elif x == 1:
-        import os
-        running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-        with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
-            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[3]}' + '\\n')
+                fi.write(running_test[0] + '|' + running_test[1].split(' (')[0] + '|' + running_test[-1].split(' (')[0] + '|' + '{branch_ids[3]}' + '\\n')
         y = someOtherFunction(x)
-        if y < 12 or y >= 18:
-            import os
-            running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
-                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[5]}' + '\\n')
+        if y < 12 or y >= 18:            
+            running_test = __import__('os').environ.get('PYTEST_CURRENT_TEST')
+            if running_test is not None:
+                running_test = running_test.split('::')
+                with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
+                    fi.write(running_test[0] + '|' + running_test[1].split(' (')[0] + '|' + running_test[-1].split(' (')[0] + '|' + '{branch_ids[5]}' + '\\n')
             print('you are approved!')
-        else:
-            import os
-            running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
-                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[6]}' + '\\n')
+        else:            
+            running_test = __import__('os').environ.get('PYTEST_CURRENT_TEST')
+            if running_test is not None:
+                running_test = running_test.split('::')
+                with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
+                    fi.write(running_test[0] + '|' + running_test[1].split(' (')[0] + '|' + running_test[-1].split(' (')[0] + '|' + '{branch_ids[6]}' + '\\n')
             print('you are NOT allowed!')
         return 1
-    else:
-        import os
-        running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-        with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
-            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[4]}' + '\\n')
+    else:       
+        running_test = __import__('os').environ.get('PYTEST_CURRENT_TEST')
+        if running_test is not None:
+            running_test = running_test.split('::')
+            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
+                fi.write(running_test[0] + '|' + running_test[1].split(' (')[0] + '|' + running_test[-1].split(' (')[0] + '|' + '{branch_ids[4]}' + '\\n')
         return 2
 """
     expected = ast.parse(injected_code)
@@ -263,29 +285,33 @@ def foo(x):
 
     injected_code = f"""
 def foo(x):
-    for i in range(0, x):
-        import os
-        running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-        with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
-            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[0]}' + '\\n')
+    for i in range(0, x):        
+        running_test = __import__('os').environ.get('PYTEST_CURRENT_TEST')
+        if running_test is not None:
+            running_test = running_test.split('::')
+            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
+                fi.write(running_test[0] + '|' + running_test[1].split(' (')[0] + '|' + running_test[-1].split(' (')[0] + '|' + '{branch_ids[0]}' + '\\n')
         print(i)
     
-    while x < 10:
-        import os
-        running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-        with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
-            fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[1]}' + '\\n')
-        if x > 5:
-            import os
-            running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
+    while x < 10:        
+        running_test = __import__('os').environ.get('PYTEST_CURRENT_TEST')
+        if running_test is not None:
+            running_test = running_test.split('::')
             with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
-                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[2]}' + '\\n')
+                fi.write(running_test[0] + '|' + running_test[1].split(' (')[0] + '|' + running_test[-1].split(' (')[0] + '|' + '{branch_ids[1]}' + '\\n')
+        if x > 5:            
+            running_test = __import__('os').environ.get('PYTEST_CURRENT_TEST')
+            if running_test is not None:
+                running_test = running_test.split('::')
+                with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
+                    fi.write(running_test[0] + '|' + running_test[1].split(' (')[0] + '|' + running_test[-1].split(' (')[0] + '|' + '{branch_ids[2]}' + '\\n')
             print("bah")
         else:
-            import os
-            running_test = os.environ.get('PYTEST_CURRENT_TEST').split('::')
-            with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
-                fi.write(running_test[0] + ',' + running_test[1].split(' (')[0] + ',' + running_test[-1].split(' (')[0] + ',' + '{branch_ids[3]}' + '\\n')
+            running_test = __import__('os').environ.get('PYTEST_CURRENT_TEST')
+            if running_test is not None:
+                running_test = running_test.split('::')
+                with open('{TEST_LOG_PATH}', 'a', encoding='utf-8') as fi:
+                    fi.write(running_test[0] + '|' + running_test[1].split(' (')[0] + '|' + running_test[-1].split(' (')[0] + '|' + '{branch_ids[3]}' + '\\n')
         x = x + 2
 """
     expected = ast.parse(injected_code)

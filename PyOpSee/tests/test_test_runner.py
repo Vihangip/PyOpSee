@@ -19,8 +19,8 @@ def test_parse_log_line_populates_branches_hit():
 def test_parse_log_file_collects_multiple_entries(tmp_path):
     log_path = tmp_path / "log.csv"
     log_path.write_text(
-        "tests/test_a.py,TestA,test_one,testuuid1\n"
-        "tests/test_b.py,TestB,test_two,testuuid2\n"
+        "tests/test_a.py|TestA|test_one|testuuid1\n"
+        "tests/test_b.py|TestB|test_two|testuuid2\n"
     )
 
     branches_hit = defaultdict(set)
@@ -33,8 +33,8 @@ def test_parse_log_file_collects_multiple_entries(tmp_path):
 def test_populate_project_tree_sets_hit_test_names(tmp_path):
     log_path = tmp_path / "log.csv"
     log_path.write_text(
-        "tests/test_a.py,TestA,test_one,testuuid1\n"
-        "tests/test_b.py,TestB,test_two,testuuid2\n"
+        "tests/test_a.py|TestA|test_one|testuuid1\n"
+        "tests/test_b.py|TestB|test_two|testuuid2\n"
     )
 
     branch1 = Branch(
@@ -64,8 +64,8 @@ def test_populate_project_tree_sets_hit_test_names(tmp_path):
 def test_read_logs_csv_aggregates_multiple_tests_for_same_branch(tmp_path):
     log_path = tmp_path / "log_same_branch.csv"
     log_path.write_text(
-        "tests/test_a.py,TestA,test_one,3\n"
-        "tests/test_b.py,TestB,test_two,3\n"
+        "tests/test_a.py|TestA|test_one|3\n"
+        "tests/test_b.py|TestB|test_two|3\n"
     )
 
     branches_hit = defaultdict(set)
@@ -80,8 +80,8 @@ def test_read_logs_csv_aggregates_multiple_tests_for_same_branch(tmp_path):
 def test_populate_project_tree_merges_multiple_tests_for_same_branch(tmp_path):
     log_path = tmp_path / "log_same_branch_tree.csv"
     log_path.write_text(
-        "tests/test_a.py,TestA,test_one,testuuid1\n"
-        "tests/test_b.py,TestB,test_two,testuuid1\n"
+        "tests/test_a.py|TestA|test_one|testuuid1\n"
+        "tests/test_b.py|TestB|test_two|testuuid1\n"
     )
 
     branch = Branch(
